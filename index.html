@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=53"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=55"></script>
 <script>
 (function(){
 'use strict';
@@ -1259,12 +1259,20 @@ function buildOkc(){
   [['American Banjo Museum','American Banjo Museum'],['Chickasaw Bricktown Ballpark','Chickasaw Bricktown Ballpark'],['Bass Pro Shops','Bass Pro Shops'],['Civic Center Music Hall','Civic Center Music Hall'],['Oklahoma County Courthouse','County Courthouse'],['Municipal Building (Oklahoma City City Hall)','City Hall'],['Film Row','Film Row'],['Ambassador Hotel Oklahoma City, Autograph Collection','Ambassador Hotel'],['Saint Joseph Catholic Old Cathedral','Old St. Joseph Cathedral'],["Saint Paul's Episcopal Cathedral","St. Paul's Cathedral"],['Fordson Hotel','Fordson Hotel'],['Ronald J. Norick DowntownLibrary','Downtown Library'],['Harkins Bricktown Cinemas Theater','Harkins Bricktown']].forEach(a=>{const b=bn(a[0]);if(!b)return;const cc=okCen(b.p),l=makeLabel(a[1],{sw:30,fs:46});l.position.set(cc[0],34,cc[1]);l.userData.far=true;G.add(l);labels3.push(l);});
   [['Scissortail Park','Scissortail Park'],['Bricktown River Walk Park','Bricktown Canal'],['Oklahoma State Capitol Park','Capitol Park'],['City Hall Park','City Hall Park']].forEach(a=>{const cc=park(a[0]);if(cc[0]===0&&cc[1]===0)return;const l=makeLabel(a[1],{sw:30,fs:46});l.position.set(cc[0],24,cc[1]);l.userData.far=true;G.add(l);labels3.push(l);});
   /* signals at real intersections */
+  const SG=Merger(),SIGBOX=M(0x1b1d21,{roughness:.55,metalness:.4}),SIGSET=[0,1].map(()=>[0,1].map(()=>[0,1,2].map(k=>new THREE.MeshBasicMaterial({color:[0x2a0808,0x2a2208,0x082a14][k],toneMapped:false,side:THREE.DoubleSide}))));
   const sigs=[];const cand=[];signalNodes.forEach(e=>{if(e.roads.size>=2&&e.names.size>=2&&e.x>-1500&&e.x<1700&&e.z>-2600&&e.z<1600)cand.push(e);});
   const used=[];cand.forEach(e=>{if(used.some(u=>Math.hypot(u.x-e.x,u.z-e.z)<28))return;if(used.length>=150)return;used.push(e);});
   used.forEach((e,i)=>{const x=e.x,z=e.z,nm=Array.from(e.names);const pole=cyl(G,.12,.14,6.8,IRON(),x+9,0,z+9,8);
-    const ns=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),BASIC(0x39d98a)),ew=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),BASIC(0xff3b3b));ns.position.set(x+9,6.8,z+7.6);ew.position.set(x+7.6,6.8,z+9);G.add(ns);G.add(ew);
-    const hn=halo(G,0x39d98a,x+9,6.8,z+7.6,6,.7),he=halo(G,0xff3b3b,x+7.6,6.8,z+9,6,.7);sigs.push({x:x,z:z,off:i%2,ns:ns,ew:ew,hn:hn,he:he});
+    {const off=i%2;sigs.push({x:x,z:z,off:off,sets:SIGSET[off]});
+      const head=(cx,cy,cz,fx,fz,ax)=>{const sets=SIGSET[off][ax],hx=Math.abs(fx)>Math.abs(fz);
+        const hb=new THREE.BoxGeometry(hx?.36:.44,1.25,hx?.44:.36);hb.translate(cx,cy,cz);SG.add('sigbox',SIGBOX,hb);
+        const bp=new THREE.BoxGeometry(hx?.05:.9,1.8,hx?.9:.05);bp.translate(cx-fx*.2,cy,cz-fz*.2);SG.add('sigbox',SIGBOX,bp);
+        [0,1,2].forEach(k=>{const yy=cy+.4-k*.4,lg=new THREE.CircleGeometry(.15,14);lg.rotateY(Math.atan2(fx,fz));lg.translate(cx+fx*.19,yy,cz+fz*.19);SG.add('siglens'+off+ax+k,sets[k],lg);
+          const vg=new THREE.BoxGeometry(hx?.22:.38,.04,hx?.38:.22);vg.translate(cx+fx*.28,yy+.19,cz+fz*.28);SG.add('sigbox',SIGBOX,vg);});};
+      head(x+9,5.2,z+7.4,0,-1,0);head(x+7.4,5.2,z+9,-1,0,1);head(x-9,5.2,z-7.4,0,1,0);head(x-7.4,5.2,z-9,1,0,1);
+      const arm=new THREE.BoxGeometry(.14,.14,3.6);arm.translate(x+9,6.4,z+7.2);SG.add('sigbox',SIGBOX,arm);const arm2=new THREE.BoxGeometry(3.6,.14,.14);arm2.translate(x+7.2,6.1,z+9);SG.add('sigbox',SIGBOX,arm2);}
     const two=(n,px,py,pz,ry)=>{[0,1].forEach(k=>{const m=streetSign(n,6);m.traverse(o=>{if(o.material)o.material.side=THREE.FrontSide;});m.position.set(px,py,pz);m.rotation.y=ry+(k?Math.PI:0);m.translateZ(k?.04:.04);G.add(m);});};if(nm[0]){two(nm[0],x-9,7.4,z-9,0);cyl(G,.1,.12,7.4,IRON(),x-9,0,z-9,6);}if(nm[1])two(nm[1],x-9,6.3,z-9,Math.PI/2);});
+  SG.build(G);
   /* lamps, trees */
   const RSEG=new Map();{const CS=24;OKD.r.forEach(rd=>{if(rd.c==='footway'||rd.c==='pedestrian'||rd.c==='cycleway'||rd.c==='path'||rd.c==='steps')return;const hw=(rd.w||8)/2+(rd.c==='service'?1.2:2.6),p=rd.p;for(let i=0;i<p.length-2;i+=2){const seg=[p[i],p[i+1],p[i+2],p[i+3],hw],x0=Math.min(p[i],p[i+2])-hw,x1=Math.max(p[i],p[i+2])+hw,z0=Math.min(p[i+1],p[i+3])-hw,z1=Math.max(p[i+1],p[i+3])+hw;for(let cx=Math.floor(x0/CS);cx<=Math.floor(x1/CS);cx++)for(let cz=Math.floor(z0/CS);cz<=Math.floor(z1/CS);cz++){const k=cx+','+cz;let l=RSEG.get(k);if(!l)RSEG.set(k,l=[]);l.push(seg);}}});
     window.__onRoad=(x,z)=>{const l=RSEG.get(Math.floor(x/CS)+','+Math.floor(z/CS));if(!l)return false;for(const g of l){const dx=g[2]-g[0],dz=g[3]-g[1],L=dx*dx+dz*dz||1;let t=((x-g[0])*dx+(z-g[1])*dz)/L;t=t<0?0:t>1?1:t;const ex=g[0]+dx*t-x,ez=g[1]+dz*t-z;if(ex*ex+ez*ez<g[4]*g[4])return true;}return false;};}
@@ -1640,7 +1648,8 @@ function okInsideMove(o,x,z){const I=o.intr,hx=I.w/2-.7,hz=I.d/2-.7;x=Math.max(O
 
 function okUpdate(o,t,dt){
   if(screen!=='okc')return;const slot=o.slot,car=o.car,pc=o.pcar;
-  o.sigs.forEach(s=>{const g=sigState(s,t),nsg=g==='ns';s.ns.material.color.setHex(nsg?0x39d98a:0xff3b3b);s.ew.material.color.setHex(nsg?0xff3b3b:0x39d98a);s.hn.material.color.setHex(nsg?0x39d98a:0xff3b3b);s.he.material.color.setHex(nsg?0xff3b3b:0x39d98a);});
+  {const LIT=[0xff3030,0xffc21a,0x2bff8a],DIM=[0x2a0808,0x2a2208,0x082a14];o.sigs.forEach(s=>{const g=sigState(s,t),nsg=g==='ns',tt=(((t/10+s.off)%1)+1)%1,yel=tt>.8;
+    [[0,nsg],[1,!nsg]].forEach(([ax,green])=>{const m=s.sets[ax],st=green?(yel?1:2):0;m.forEach((mt,k)=>mt.color.setHex(k===st?LIT[k]:DIM[k]));});});}
   o.dev.crown.material.emissive.setHSL((t*.05)%1,.8,.55);o.dev.crown.material.color.setHSL((t*.05)%1,.8,.6);
   let ix=(KEYS.KeyD||KEYS.ArrowRight?1:0)-(KEYS.KeyA||KEYS.ArrowLeft?1:0),iz=(KEYS.KeyS||KEYS.ArrowDown?1:0)-(KEYS.KeyW||KEYS.ArrowUp?1:0);
   if(car.in){
@@ -1776,6 +1785,7 @@ function frame(now){
   liftY+=(ty-liftY)*kk;liftX+=(tx-liftX)*kk;camera.setViewOffset(W,H,liftX,liftY,W,H);
   camera.position.set(cam.pos.x+Math.sin(T*.31)*.2*sw,cam.pos.y+Math.sin(T*.43)*.07*sw,cam.pos.z);camera.lookAt(cam.look);
   if(PH.on&&screen==='okc'){const dv=new THREE.Vector3().subVectors(cam.look,camera.position).normalize();camera.position.addScaledVector(dv,PH.d);camera.position.y+=PH.h;camera.lookAt(cam.look);PH.focus=Math.max(3,camera.position.distanceTo(cam.look)*.9);const bf=42+PH.fov;if(Math.abs(camera.fov-bf)>.01){camera.fov=bf;camera.updateProjectionMatrix();}}else if(camera.fov!==(window.__fov0)){camera.fov=window.__fov0;camera.updateProjectionMatrix();}
+  if(window.__camLock){camera.position.set(...window.__camLock.p);camera.lookAt(...window.__camLock.l);}
   (cur.avs||[]).forEach(a=>animAvatar(a,T));
   if(cur.scene.userData.beacon)cur.scene.userData.beacon.opacity=.35+.6*Math.max(0,Math.sin(T*2.4));
   if(!cur.scene.userData.lf){cur.scene.userData.lf=1;if(window.OKTiles)window.OKTiles.fixLights(cur.scene);}
