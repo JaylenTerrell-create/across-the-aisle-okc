@@ -133,8 +133,8 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <section id="title" aria-label="Title">
   <div class="rule"></div>
-  <h1>Across<br><span>the Aisle</span></h1>
-  <p>Practice disagreeing without losing the room. A student-built civic dialogue game for Mustang High School. Prototype.</p>
+  <div style="font:600 .8rem/1 system-ui;letter-spacing:.28em;text-transform:uppercase;color:#f4b942;margin-bottom:10px">Washington, D.C.</div><h1>Across<br><span>the Aisle</span></h1>
+  <p>Practice disagreeing without losing the room. A student-built civic dialogue game for Mustang High School, starting in Washington, D.C. Prototype.</p>
   <div><button class="btn primary" id="b-start" type="button" style="padding:13px 28px;font-size:1.05rem">Start</button></div>
 </section>
 
@@ -144,7 +144,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=40"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=41"></script>
 <script>
 (function(){
 'use strict';
@@ -766,7 +766,7 @@ function buildStreet(sc,R){
   [-1,1].forEach(sx=>[-45,-59].forEach((zf,ri)=>{let x=26;while(x<115){const len=12+R()*8,h=16+R()*(x>60?38:22),m=fmat(R()<.4?'brick':(R()<.5?'stone':'deco'),1+Math.floor(R()*3)),g=new THREE.Group();
     g.position.set(sx*(x+len/2),0,zf+(ri?-1:1)*7);blk(g,len,h,14,m,0,0,0,R);const cn=new THREE.Mesh(new THREE.BoxGeometry(len+.5,.6,14.5),HOLD());cn.position.y=h+.3;g.add(cn);B.add(g);x+=len;}}));
   /* avenue end: the Capitol, lit up */
-  const cp=capitol(R);cp.position.set(0,0,-190);cp.scale.setScalar(1.7);B.add(cp);halo(B,0xffb070,0,10,-200,120,.5,60);
+  const cp=capitol(R);cp.position.set(0,0,-190);cp.scale.setScalar(1.7);B.add(cp);halo(B,0xffb070,0,10,-200,120,.5,60);{const wbm=new THREE.SpriteMaterial({map:glowTex(),color:0xff4a4a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});const wm=monument(rng(7),wbm);wm.position.set(-95,0,-215);wm.scale.setScalar(2.6);B.add(wm);}
   UVU=4.2;UVV=11;
   /* props: lamps, trees, hydrants, boxes */
   for(let z=10,i=0;z>-160;z-=17,i++){if(z<-42&&z>-62)continue;[-1,1].forEach(s=>{const l=lampPost(s);l.position.set(s*(HALF+.8),0,z+(s>0?4:0));P.add(l);col.circ.push([l.position.x,l.position.z,.4]);});}
