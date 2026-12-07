@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=24"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=25"></script>
 <script>
 (function(){
 'use strict';
@@ -1192,7 +1192,7 @@ function buildOkc(){
   /* roads */
   const MAJ={primary:1,secondary:1,tertiary:1},signalNodes=new Map(),rgrid=new Map(),dashes=[];
   OKD.r.forEach((rd,ri)=>{const c=rd.c,p=rd.p;if(c==='footway'||c==='pedestrian'||c==='cycleway'||c==='path'){okRibbon(MG,'walk',mat.walk,p,rd.w,.05);return;}
-    const key=(c==='motorway'||c==='motorway_link'||c==='trunk')?'hw':(c==='service'?'svc':'road'),y={service:.02,residential:.03,unclassified:.03,living_street:.03,tertiary:.035,secondary:.04,primary:.045,motorway_link:.05,motorway:.055,trunk:.05}[c]||.03;
+    const key=(c==='motorway'||c==='motorway_link'||c==='trunk')?'hw':(c==='service'?'svc':'road'),y={service:.02,residential:.03,unclassified:.03,living_street:.03,tertiary:.035,secondary:.04,primary:.045,motorway_link:.08,motorway:.085,trunk:.08}[c]||.03;
     if(!(rd.br&&okBridge(MG,rd,mat[key],p)))okRibbon(MG,key,mat[key],p,rd.w,y);
     if(rd.n){for(let i=0;i<p.length-2;i+=2){const sg=[p[i],p[i+1],p[i+2],p[i+3],rd.w,rd.n];const x0=Math.min(p[i],p[i+2]),x1=Math.max(p[i],p[i+2]),z0=Math.min(p[i+1],p[i+3]),z1=Math.max(p[i+1],p[i+3]);for(let gx=Math.floor(x0/60);gx<=Math.floor(x1/60);gx++)for(let gz=Math.floor(z0/60);gz<=Math.floor(z1/60);gz++){const k=gx+','+gz;let l=rgrid.get(k);if(!l){l=[];rgrid.set(k,l);}l.push(sg);}}}
     if(MAJ[c]){const cum=okPathLen(p),tot=cum[cum.length-1];if(!rd.ow&&tot>12)for(let s=4;s<tot-3;s+=9){const q=okAt(p,cum,s);okFlat(MG,'dash',mat.dash,.24,3.2,q[0],(rd.bg?okBridgeY(rd.bg,s*rd.bg.tot/tot):0)+.07+(rd.bg&&rd.bg.H>=.8?.1:0),q[1],Math.atan2(q[2],q[3]));}
@@ -1200,7 +1200,7 @@ function buildOkc(){
   OKW={rgrid:rgrid};
   try{okHighways(G,MG);}catch(e){console.warn('hwy',e);}
   /* rail */
-  OKD.rail.forEach(p=>okRibbon(MG,'rail',mat.rail,p,2.6,.04));
+  OKD.rail.forEach(p=>okRibbon(MG,'rail',mat.rail,p,2.6,.012));
   /* grass, parks, water */
   OKD.g.forEach(q=>{const pts=[];for(let i=0;i<q.p.length;i+=2)pts.push(new THREE.Vector2(q.p[i],-q.p[i+1]));try{const g=new THREE.ShapeGeometry(new THREE.Shape(pts));g.rotateX(-Math.PI/2);g.translate(0,.03,0);MG.add('grass',mat.grass,g);}catch(e){}});
   (OKD.pk||[]).forEach(p=>{const pts=[];for(let i=0;i<p.length;i+=2)pts.push(new THREE.Vector2(p[i],-p[i+1]));try{const g=new THREE.ShapeGeometry(new THREE.Shape(pts));g.rotateX(-Math.PI/2);g.translate(0,.02,0);MG.add('lot',mat.lot||(mat.lot=new THREE.MeshStandardMaterial({color:0x3b3d48,roughness:.95,side:THREE.DoubleSide})),g);}catch(e){}});
@@ -1446,7 +1446,7 @@ function okTodInit(o){
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p*=2.02;a*=.5;}return s;}
-void main(){vec2 p=vP.xz/2600.+vec2(uT*.004,uT*.0015);float c=fb(p*2.2),d=fb(p*2.2+vec2(.12,.07));float cov=smoothstep(.5,.78,c);float edge=clamp((c-d)*6.,-.5,.5);
+void main(){vec2 p=vP.xz/2600.+vec2(uT*.004,uT*.0015);float c=fb(p*2.2),d=fb(p*2.2+vec2(.12,.07));float cov=smoothstep(.44,.72,c);float edge=clamp((c-d)*6.,-.5,.5);
 float r=length(vP.xz)/3000.;float fade=1.-smoothstep(.55,1.,r);vec3 lit=mix(vec3(.62,.66,.74),vec3(1.),smoothstep(.45,.8,c)+edge*.4);lit=mix(lit,vec3(1.,.72,.5),uWarm*.7);vec3 col=lit*(.12+.88*uDay);gl_FragColor=vec4(col,cov*fade*.85*(.35+.65*uDay));}`});
     o.clouds=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),cm);o.clouds.rotation.x=-Math.PI/2;o.clouds.position.y=1100;o.clouds.renderOrder=-80;o.clouds.frustumCulled=false;sc.add(o.clouds);}
   if(sc.userData.sun)o.sun=sc.userData.sun;
