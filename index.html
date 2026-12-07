@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=48"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=50"></script>
 <script>
 (function(){
 'use strict';
@@ -1085,9 +1085,53 @@ function okFacadeKey(h,i,b){const r=((i*7919)%101)/101;if(b.k==='greenhouse')ret
   if(h<13)return r<.55?['brick',1+Math.floor(r*7)%3]:['stone',1+Math.floor(r*5)%3];
   if(h<34)return r<.4?['brick',1+Math.floor(r*9)%3]:(r<.7?['stone',1+Math.floor(r*4)%3]:['deco',4+Math.floor(r*5)%2]);
   return r<.5?['glass',[3,7,9][Math.floor(r*10)%3]]:(r<.8?['deco',4+Math.floor(r*5)%2]:['stone',2]);}
-function okExtrude(MG,p,h,fk,rm){const pts=[];for(let i=0;i<p.length;i+=2)pts.push(new THREE.Vector2(p[i],-p[i+1]));let g;try{g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:h,bevelEnabled:false,steps:1});}catch(e){return false;}
-  g.rotateX(-Math.PI/2);const uv=g.attributes.uv,ou=Math.floor(Math.random()*8)/8;
+function okExtrude(MG,p,h,fk,rm,y0){const pts=[];for(let i=0;i<p.length;i+=2)pts.push(new THREE.Vector2(p[i],-p[i+1]));let g;try{g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:h,bevelEnabled:false,steps:1});}catch(e){return false;}
+  g.rotateX(-Math.PI/2);if(y0)g.translate(0,y0,0);const uv=g.attributes.uv,ou=Math.floor(Math.random()*8)/8;
   g.groups.forEach(gr=>{if(gr.materialIndex===0){MG.addRange('roof',rm,g,gr.start,gr.count);}else{for(let k=gr.start;k<gr.start+gr.count;k++)uv.setXY(k,uv.getX(k)/UVU+ou,(1-uv.getY(k))/UVV);MG.addRange(fk[0]+fk[1],fmat(fk[0],fk[1]),g,gr.start,gr.count);}});g.dispose();return true;}
+
+/* ===== architectural massing: podiums, setbacks, deco tiers, blades, cornices, gables ===== */
+function okScaleP(p,sx,sz,cx,cz){const o=[];for(let i=0;i<p.length;i+=2)o.push(cx+(p[i]-cx)*sx,cz+(p[i+1]-cz)*sz);return o;}
+function okRectP(cx,cz,w,d,ch){ch=ch||0;const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;return ch?[x0+ch,z0,x1-ch,z0,x1,z0+ch,x1,z1-ch,x1-ch,z1,x0+ch,z1,x0,z1-ch,x0,z0+ch]:[x0,z0,x1,z0,x1,z1,x0,z1];}
+function okSlab(MG,mat,p,s,y,t,c,key){const m=mat[key||'corn']||(mat[key||'corn']=M(key==='band'?0x8e8a82:0xbab5a8,{roughness:.8}));okExtrude(MG,okScaleP(p,s,s,c[0],c[1]),t,['plain',0],m,y);}
+function okGable(MG,mat,p,h,c,R){
+  if(p.length<8||p.length>10)return false;const P=[];for(let i=0;i<4;i++)P.push([p[i*2],p[i*2+1]]);
+  const e0=[P[1][0]-P[0][0],P[1][1]-P[0][1]],e1=[P[2][0]-P[1][0],P[2][1]-P[1][1]],l0=Math.hypot(e0[0],e0[1]),l1=Math.hypot(e1[0],e1[1]);if(l0<3||l1<3)return false;
+  if(Math.abs(e0[0]*e1[0]+e0[1]*e1[1])/(l0*l1)>.2)return false;
+  const long0=l0>=l1,rise=Math.min(l0,l1)*.32+.4;
+  // ridge runs along the long edge direction, at mid of short edges
+  const A=long0?P[0]:P[1],B=long0?P[1]:P[2],C=long0?P[2]:P[3],D=long0?P[3]:P[0];
+  const r0=[(A[0]+D[0])/2,(A[1]+D[1])/2],r1=[(B[0]+C[0])/2,(B[1]+C[1])/2],ov=.5;
+  const v=[A[0],h,A[1],B[0],h,B[1],r1[0],h+rise,r1[1],r0[0],h+rise,r0[1],  D[0],h,D[1],C[0],h,C[1],  A[0],h,A[1],D[0],h,D[1],r0[0],h+rise,r0[1],  B[0],h,B[1],C[0],h,C[1],r1[0],h+rise,r1[1]];
+  const idx=[0,1,2,0,2,3, 5,4,3,5,3,2, 6,8,7, 9,10,11];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
+  const cols=[0x5b4a42,0x4a4e55,0x6b5a4e,0x3f4248,0x714f44],sm=mat['shing'+(Math.floor(R()*5))]||(mat['shing'+(Math.floor(R()*5))]=M(cols[Math.floor(R()*5)],{roughness:.9,side:THREE.DoubleSide}));
+  MG.add('shing'+cols.length,sm,g);return true;}
+function okMass(MG,mat,b,i,h,c,bb,fk,rm,R){
+  const p=b.p,bw=bb[1]-bb[0],bd=bb[3]-bb[2],rectish=p.length<=12,seed=((i*2654435761)>>>0)/4294967296;
+  const fk2=okFacadeKey(h+9,i*3+1,b),gl=['glass',[3,7,9][Math.floor(seed*10)%3]];
+  const crown=mat.crown||(mat.crown=M(0xc9d3e0,{roughness:.25,metalness:.6}));
+  if(!rectish||bw<8||bd<8||h<9)return false;
+  if(h<9.5&&/house|residential|detached|bungalow|terrace/.test(b.k||'')){okExtrude(MG,p,h,fk,rm);return okGable(MG,mat,p,h,c,R)||true;}
+  const T=(pp,y0,y1,key)=>okExtrude(MG,pp,y1-y0,key||fk,rm,y0);
+  if(h>=48&&bw>14&&bd>14){
+    const ph=Math.min(14,Math.max(8,h*.1)),ty=seed<.26?'step':seed<.5?'pod':seed<.74?'deco':seed<.88?'blade':'mono';
+    if(ty==='step'){T(p,0,ph);okSlab(MG,mat,p,1.03,ph,.8,c,'band');T(okScaleP(p,.84,.84,c[0],c[1]),ph,h*.64,fk2);okSlab(MG,mat,okScaleP(p,.84,.84,c[0],c[1]),1.04,h*.64,.7,c,'band');T(okScaleP(p,.66,.66,c[0],c[1]),h*.64,h*.9,fk2);T(okScaleP(p,.36,.36,c[0],c[1]),h*.9,h,['plain',0]);}
+    else if(ty==='pod'){T(p,0,ph+3);okSlab(MG,mat,p,1.03,ph+3,.9,c,'band');T(okScaleP(p,.82,.9,c[0],c[1]),ph+3,h*.95,fk2);okSlab(MG,mat,okScaleP(p,.82,.9,c[0],c[1]),1.03,h*.95-.7,.7,c);T(okScaleP(p,.5,.55,c[0],c[1]),h*.95,h);}
+    else if(ty==='deco'){T(p,0,h*.38,fk);okSlab(MG,mat,p,1.03,h*.38,.7,c,'band');T(okScaleP(p,.82,.82,c[0],c[1]),h*.38,h*.62,fk);okSlab(MG,mat,okScaleP(p,.82,.82,c[0],c[1]),1.04,h*.62,.7,c,'band');T(okScaleP(p,.64,.64,c[0],c[1]),h*.62,h*.82,fk);T(okScaleP(p,.44,.44,c[0],c[1]),h*.82,h*.95,fk);okBox(MG,'crown',crown,2.2,h*.1+4,2.2,c[0],h*.95,c[1]);}
+    else if(ty==='blade'){T(p,0,h*.86,fk2);okSlab(MG,mat,p,1.02,h*.86-.7,.7,c);T(okScaleP(p,.34,.82,c[0]+bw*.18,c[1]),h*.86,h,gl);}
+    else{T(p,0,h-3,fk2);okSlab(MG,mat,p,1.03,h-3.6,.8,c);T(okScaleP(p,.72,.72,c[0],c[1]),h-3,h+2,['glass',3]);okBox(MG,'crown',crown,1,h*.08,1,c[0],h+2,c[1]);}
+    return true;}
+  if(h>=20){
+    const t=seed<.34?'pod':seed<.62?'set':seed<.84?'cor':'pen';
+    if(t==='pod'){const ph=5.5;T(p,0,ph);okSlab(MG,mat,p,1.025,ph,.7,c,'band');T(okScaleP(p,.93,.93,c[0],c[1]),ph,h,fk2);okSlab(MG,mat,okScaleP(p,.93,.93,c[0],c[1]),1.04,h-.7,.7,c);}
+    else if(t==='set'){T(p,0,h*.7);okSlab(MG,mat,p,1.03,h*.7,.7,c,'band');T(okScaleP(p,.8,.8,c[0],c[1]),h*.7,h,fk2);okSlab(MG,mat,okScaleP(p,.8,.8,c[0],c[1]),1.05,h-.7,.7,c);}
+    else if(t==='cor'){T(p,0,h);okSlab(MG,mat,p,1.035,h-.8,.8,c);okSlab(MG,mat,p,1.015,h*.28,.45,c,'band');}
+    else{T(p,0,h);okSlab(MG,mat,p,1.03,h-.7,.7,c);T(okScaleP(p,.55,.55,c[0],c[1]),h,h+3.2,fk2);}
+    return true;}
+  // low-rise: cornice + belt course; some get a taller false-front parapet
+  T(p,0,h);okSlab(MG,mat,p,1.04,h-.7,.7,c);if(h>6)okSlab(MG,mat,p,1.015,3.6,.4,c,'band');
+  if(seed>.7&&bw>10&&bd>10){okBox(MG,'corn',mat.corn,bw*.55,2.2,.5,c[0],h,bb[2]+.5);}
+  return true;}
 function okNoiseTex(base,rep,seed){const c=cvs(256,256),g=c.getContext('2d'),q=rng(seed);g.fillStyle=base;g.fillRect(0,0,256,256);for(let i=0;i<4200;i++){const v=Math.floor(q()*60);g.fillStyle='rgba('+v+','+v+','+(v+6)+','+(.12+q()*.2)+')';g.fillRect(q()*256,q()*256,1+q()*2.2,1+q()*2.2);}
   for(let i=0;i<7;i++){g.strokeStyle='rgba(8,8,12,.35)';g.lineWidth=1;g.beginPath();let x=q()*256,y=q()*256;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(q()-.5)*60;y+=(q()-.5)*60;g.lineTo(x,y);}g.stroke();}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t;}
@@ -1130,15 +1174,22 @@ function buildOkc(){
     if(b.n==='Oklahoma State Capitol'){polys.push({p:b.p,h:20});return;}
     let h=b.h||okEstH(b,i,core);if(b.n==='Devon Energy Center')h=28;if(b.n==='First National Center')h=52;
     if(b.k==='greenhouse'){const pts=[];for(let k=0;k<b.p.length;k+=2)pts.push(new THREE.Vector2(b.p[k],-b.p[k+1]));const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:12,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.35,roughness:.05,metalness:.3,emissive:0x5ab0e0,emissiveIntensity:.5,side:THREE.DoubleSide}));G.add(m);return;}
-    const fk=okFacadeKey(h,i,b);if(okExtrude(MG,b.p,h,fk,rm)){polys.push({p:b.p,h:h});
+    const fk=okFacadeKey(h,i,b);let massed=false;try{if(!mat.corn)mat.corn=M(0xbab5a8,{roughness:.8});massed=okMass(MG,mat,b,i,h,c,bb,fk,rm,R);}catch(e){massed=false;console.warn('mass',e);}if(massed||okExtrude(MG,b.p,h,fk,rm)){polys.push({p:b.p,h:h});
       const bw=bb[1]-bb[0],bd=bb[3]-bb[2],rectish=b.p.length<=12;
-      if(rectish&&h>8){const pm=mat.para||(mat.para=M(0xa9a59b,{roughness:.9}));okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[2]+.25);okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[3]-.25);okBox(MG,'para',pm,.5,1.1,bd-1,bb[0]+.25,h,c[1]);okBox(MG,'para',pm,.5,1.1,bd-1,bb[1]-.25,h,c[1]);}
-      if(h>10){const cm=mat.hv||(mat.hv=M(0x8c9096,{roughness:.6,metalness:.3}));const n=1+Math.floor(R()*3);for(let q=0;q<n;q++){const cx=c[0]+(R()-.5)*bw*.5,cz=c[1]+(R()-.5)*bd*.5;okBox(MG,'hv',cm,2+R()*3,1.2+R()*1.4,2+R()*3,cx,h,cz);}
+      if(rectish&&h>8&&!massed){const pm=mat.para||(mat.para=M(0xa9a59b,{roughness:.9}));okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[2]+.25);okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[3]-.25);okBox(MG,'para',pm,.5,1.1,bd-1,bb[0]+.25,h,c[1]);okBox(MG,'para',pm,.5,1.1,bd-1,bb[1]-.25,h,c[1]);}
+      if(h>10){const cm=mat.hv||(mat.hv=M(0x8c9096,{roughness:.6,metalness:.3}));const n=1+Math.floor(R()*3);for(let q=0;q<n;q++){const cx=c[0]+(R()-.5)*bw*(massed?.12:.5),cz=c[1]+(R()-.5)*bd*(massed?.12:.5);okBox(MG,'hv',cm,2+R()*3,1.2+R()*1.4,2+R()*3,cx,h,cz);}
         const am=mat.ant||(mat.ant=M(0x6a6e74,{roughness:.5,metalness:.6}));if(h>40&&R()<.8){okBox(MG,'ant',am,.25,10+R()*22,.25,c[0]+(R()-.5)*bw*.3,h,c[1]+(R()-.5)*bd*.3);okBox(MG,'ant',am,.9,.12,.12,c[0],h+8,c[1]);}
         if(h>14&&h<70&&R()<.35){const tg=new THREE.CylinderGeometry(1.6,1.6,2.6,12);tg.translate(c[0]+(R()-.5)*bw*.4,h+1.3+1.2,c[1]+(R()-.5)*bd*.4);MG.add('tank',mat.tank||(mat.tank=M(0x7a5c3e,{roughness:.8})),tg);}}
-      if(h>=48&&rectish&&bw>14&&bd>14){const sm=mat.crown||(mat.crown=M(0xc9d3e0,{roughness:.25,metalness:.6}));okBox(MG,'crown',sm,bw*.62,h*.11,bd*.62,c[0],h,c[1]);if(h>=90)okBox(MG,'crown',sm,1.2,h*.16,1.2,c[0],h+h*.11,c[1]);}
+      if(h>=48&&rectish&&bw>14&&bd>14&&!massed){const sm=mat.crown||(mat.crown=M(0xc9d3e0,{roughness:.25,metalness:.6}));okBox(MG,'crown',sm,bw*.62,h*.11,bd*.62,c[0],h,c[1]);if(h>=90)okBox(MG,'crown',sm,1.2,h*.16,1.2,c[0],h+h*.11,c[1]);}
       if(h>=95&&b.n!=='Devon Energy Center'){halo(G,0xff3030,c[0],h+4,c[1],12,.9);}}
     named[b.n]=b;});
+  try{const dv=okLL(35.46683,-97.51755),dx=dv[0],dz=dv[1],gl3=['glass',3],gl7=['glass',7];
+    const poly=(pp,y0,y1,k)=>okExtrude(MG,pp,y1-y0,k,rm,y0);
+    poly(okRectP(dx,dz,46,34,9),0,205,gl3);okSlab(MG,mat,okRectP(dx,dz,46,34,9),1.03,204.2,.8,[dx,dz],'band');
+    poly(okRectP(dx-12,dz,14,31,3),205,235,gl7);poly(okRectP(dx-14,dz,8,24,2),235,257,gl7);
+    okBox(MG,'ant',mat.ant||(mat.ant=M(0x6a6e74,{roughness:.5,metalness:.6})),1.2,34,1.2,dx-14,257,dz);
+    halo(G,0x7fd6ff,dx-14,262,dz,26,.9);polys.push({p:okRectP(dx,dz,46,34,9),h:205});
+  }catch(e){console.warn('devon',e);}
   OKW.push=okMkPush(polys,50);
   /* merged static */
   {const cand0=[];signalNodes.forEach(e=>{if(e.roads.size>=2&&e.names.size>=2&&e.x>-1500&&e.x<1700&&e.z>-2600&&e.z<1600)cand0.push(e);});const used0=[];cand0.forEach(e=>{if(used0.some(u=>Math.hypot(u.x-e.x,u.z-e.z)<28))return;if(used0.length>=150)return;used0.push(e);});window.__sigNodes=used0;}
@@ -1699,7 +1750,7 @@ $('#gl').addEventListener('click',ev=>{
   window.addEventListener('pointermove',e=>{if(down&&cur&&cur.pav){cur.pav.rotation.y+=(e.clientX-lx)*.012;lx=e.clientX;}});
   window.addEventListener('pointerup',()=>{down=false;if(cur)cur.hold=false;});})();
 
-window.__gps=GPS;window.__gpsG=gpsGraph;window.__gpsR=gpsRoute;window.__gpsN=gpsNearest;window.__gpsGo=(x,z,n)=>gpsGo(cur,x,z,n||'Test');window.__fov0=42;window.__photo=okPhoto;window.__tod=function(h){OKT.target=h;OKT.hour=h;const o=cur;if(o&&o.sky)okTodApply(o,h,true);};window.__enter=function(k){const o=cur;const b=OKD.b.find(b=>okBType(b)===k)||OKD.b[0];okEnter(o,b);};window.__exit=function(){okExit(cur);};window.__cur=function(){return cur;};window.__okAt=okAt;window.__tp=function(x,z){if(cur&&cur.slot){cur.slot.position.set(x,0,z);if(cur.car&&cur.car.in){cur.pcar.position.set(x,0,z);cur.car.h=Math.PI;cur.car.v=0;}if(cur.pcar&&arguments[2])cur.pcar.position.set(x+3,0,z);}};window.__pos=function(){return cur&&cur.slot?[cur.slot.position.x,cur.slot.position.z]:null;};
+window.__PH=PH;window.__OKL=OKL;window.__gps=GPS;window.__gpsG=gpsGraph;window.__gpsR=gpsRoute;window.__gpsN=gpsNearest;window.__gpsGo=(x,z,n)=>gpsGo(cur,x,z,n||'Test');window.__fov0=42;window.__photo=okPhoto;window.__tod=function(h){OKT.target=h;OKT.hour=h;const o=cur;if(o&&o.sky)okTodApply(o,h,true);};window.__enter=function(k){const o=cur;const b=OKD.b.find(b=>okBType(b)===k)||OKD.b[0];okEnter(o,b);};window.__exit=function(){okExit(cur);};window.__cur=function(){return cur;};window.__okAt=okAt;window.__tp=function(x,z){if(cur&&cur.slot){cur.slot.position.set(x,0,z);if(cur.car&&cur.car.in){cur.pcar.position.set(x,0,z);cur.car.h=Math.PI;cur.car.v=0;}if(cur.pcar&&arguments[2])cur.pcar.position.set(x+3,0,z);}};window.__pos=function(){return cur&&cur.slot?[cur.slot.position.x,cur.slot.position.z]:null;};
 /* main loop */
 let last=performance.now(),liftX=0,liftY=0;
 function frame(now){
