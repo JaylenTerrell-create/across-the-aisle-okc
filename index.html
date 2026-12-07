@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=41"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=42"></script>
 <script>
 (function(){
 'use strict';
@@ -1097,13 +1097,13 @@ function buildOkc(){
   const R=rng(2024),G=new THREE.Group(),MG=Merger(),labels3=[];sc.add(G);
   const PO=(f)=>({polygonOffset:true,polygonOffsetFactor:-f,polygonOffsetUnits:-f,side:THREE.DoubleSide});
   const mat={road:M(0xffffff,Object.assign({roughness:.92,map:okNoiseTex('#262a36',1,5)},PO(1))),svc:M(0x7d8190,Object.assign({roughness:.95,map:okNoiseTex('#262a36',1,6)},PO(1))),hw:M(0xffffff,Object.assign({roughness:.9,map:okNoiseTex('#20232e',1,7)},PO(2))),
-    walk:M(0xa5a39d,Object.assign({roughness:.95},PO(3))),dash:BASIC(0xd9c46a,PO(5)),grass:M(0x3f7a33,Object.assign({roughness:1,emissive:0x0c2412,emissiveIntensity:0},PO(2))),
+    walk:M(0x8f8d87,Object.assign({roughness:.95},PO(3))),dash:BASIC(0xd9c46a,PO(5)),grass:M(0x3f7a33,Object.assign({roughness:1,emissive:0x0c2412,emissiveIntensity:0},PO(2))),
     water:M(0x0c2d4a,Object.assign({roughness:.15,metalness:.5,emissive:0x0a2a40,emissiveIntensity:.6},PO(4))),rail:M(0x4a4540,Object.assign({roughness:1},PO(3))),roof:M(0x77777c,{roughness:.9}),curb:M(0x2c2f3d,{roughness:.9})};
   mat.road.map.repeat.set(1,1);mat.road.color.setRGB(1.9,1.9,1.95);mat.svc.color.setRGB(1.5,1.5,1.55);mat.hw.color.setRGB(1.9,1.9,1.95);
   /* sky, moon, ground */
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3800,32,24),new THREE.MeshBasicMaterial({map:skyTex(),side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));sky.renderOrder=-10;sc.add(sky);
   const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex(),fog:false,toneMapped:false,transparent:true,depthWrite:false}));moon.position.set(1400,1500,-3000);moon.scale.set(340,340,1);sc.add(moon);
-  const gt=okNoiseTex('#8a8a84',700,3),gr=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),M(0xffffff,{roughness:.95,map:gt}));gr.rotation.x=-Math.PI/2;gr.position.y=-.03;sc.add(gr);
+  const gt=okNoiseTex('#8a8a84',700,3),gr=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),M(0x6e6d68,{roughness:.95,map:gt}));mat.ground=gr.material;gr.rotation.x=-Math.PI/2;gr.position.y=-.03;sc.add(gr);
   /* roads */
   const MAJ={primary:1,secondary:1,tertiary:1},signalNodes=new Map(),rgrid=new Map(),dashes=[];
   OKD.r.forEach((rd,ri)=>{const c=rd.c,p=rd.p;if(c==='footway'||c==='pedestrian'||c==='cycleway'||c==='path'){okRibbon(MG,'walk',mat.walk,p,rd.w,.05);return;}
@@ -1284,7 +1284,7 @@ float fbm(vec2 p){return .5*vn(p)+.25*vn(p*2.03)+.125*vn(p*4.01)+.0625*vn(p*8.03
     asphalt:`vec2 q=vWD.xz;float a=fbm(q*.35),g=h21(floor(q*70.)),pt=smoothstep(.55,.62,fbm(q*.09+7.));vec3 pat=vec3((.8+.4*a)*(.88+.24*g)*(1.-.2*pt));`,
     walk:`vec2 q=vWD.xz;vec2 s=q/1.5;vec2 f=abs(fract(s)-.5);float j=smoothstep(.46,.49,max(f.x,f.y));float tn=h21(floor(s));vec3 pat=vec3((.88+.2*tn)*(.82+.36*fbm(q*.7))*(1.-.38*j)*(.94+.12*h21(floor(q*55.))));`,
     grass:`vec2 q=vWD.xz;vec3 pat=mix(vec3(.78,.9,.58),vec3(1.12,1.06,.8),fbm(q*.12))*(.82+.34*fbm(q*2.6));`};
-  [['road','asphalt'],['svc','asphalt'],['hw','asphalt'],['lot','asphalt'],['walk','walk'],['grass','grass']].forEach(([k,kind])=>{const m=mat[k];if(!m||m.userData.okd)return;m.userData.okd=1;const prev=m.onBeforeCompile;
+  [['road','asphalt'],['svc','asphalt'],['hw','asphalt'],['lot','asphalt'],['walk','walk'],['ground','walk'],['grass','grass']].forEach(([k,kind])=>{const m=mat[k];if(!m||m.userData.okd)return;m.userData.okd=1;const prev=m.onBeforeCompile;
     m.onBeforeCompile=function(sh,r){prev&&prev.call(this,sh,r);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWD;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWD=(modelMatrix*vec4(transformed,1.0)).xyz;');
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWD;\n'+GL).replace('#include <map_fragment>','#include <map_fragment>\n{'+code[kind]+'float kf=1.-smoothstep(70.,260.,length(vWD-cameraPosition));diffuseColor.rgb*=mix(vec3(1.),pat,kf);}');};
