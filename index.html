@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=26"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=27"></script>
 <script>
 (function(){
 'use strict';
@@ -1049,6 +1049,21 @@ function okBridge(MG,rd,mat,p0){
 function okDeckApply(o){try{if(!BRG.length)return;const lp=(v,y)=>v+(y-v)*.35;const px=o.car.in?o.pcar.position.x:o.slot.position.x,pz=o.car.in?o.pcar.position.z:o.slot.position.z;const y=okDeckY(px,pz,o.slot.position.y);o.slot.position.y=lp(o.slot.position.y,y);if(o.car.in)o.pcar.position.y=lp(o.pcar.position.y,y);
   o.aiCars.forEach(c=>{if(!c.visible)return;c.position.y=okDeckY(c.position.x,c.position.z,c.position.y);});}catch(e){}}
 function okLump(r){const g=new THREE.IcosahedronGeometry(r,3),ps=g.attributes.position;for(let i=0;i<ps.count;i++){const x=ps.getX(i),y=ps.getY(i),z=ps.getZ(i),n=Math.sin(x*2.3+z*1.1)*Math.cos(z*2.1-y*.9)+.6*Math.sin(y*3.7+x*1.3)+.35*Math.sin(x*6.1+y*5.3+z*4.7),k=1+.13*n;ps.setXYZ(i,x*k*1.08,y*k*(y<0?.8:1.05),z*k*1.08);}g.computeVertexNormals();return g;}
+function okProps(G,R){
+  const rds=OKD.r.filter(rd=>['residential','tertiary','secondary','primary','unclassified'].includes(rd.c)&&!rd.br&&rd.p[0]>-1500&&rd.p[0]<1500&&rd.p[1]>-1600&&rd.p[1]<1500);
+  const cars=[],hyd=[],bins=[];
+  rds.forEach(rd=>{const cum=okPathLen(rd.p),tot=cum[cum.length-1];if(tot<40)return;
+    for(let s=14+R()*10;s<tot-14;s+=9+R()*16){const q=okAt(rd.p,cum,s),side=R()<.5?-1:1;
+      if(R()<.62&&cars.length<900&&(rd.c==='residential'||rd.c==='tertiary'||R()<.5)){const o=rd.w/2-1.15;cars.push([q[0]+q[3]*o*-side,q[1]-q[2]*o*-side,Math.atan2(q[2],q[3])]);}
+      if(R()<.16&&hyd.length<400){const o=rd.w/2+1.4;hyd.push([q[0]+q[3]*o*-side,q[1]-q[2]*o*-side]);}
+      if(R()<.14&&bins.length<400){const o=rd.w/2+1.3;bins.push([q[0]+q[3]*o*-side,q[1]-q[2]*o*-side]);}}});
+  const o3=new THREE.Object3D(),cc=new THREE.Color(),pal=[0x2b2f36,0x8a8d92,0xc9c9c6,0x7a1f23,0x1f3550,0x3d4a3a,0x15171a,0xb9b3a4,0x5b2e1b];
+  const nC=cars.length,bm=new THREE.InstancedMesh(new THREE.BoxGeometry(4.5,.8,1.85),new THREE.MeshStandardMaterial({roughness:.38,metalness:.55}),nC),cm=new THREE.InstancedMesh(new THREE.BoxGeometry(2.3,.62,1.6),new THREE.MeshStandardMaterial({color:0x10151c,roughness:.12,metalness:.8}),nC),wm=new THREE.InstancedMesh(new THREE.BoxGeometry(3.7,.3,1.95),new THREE.MeshStandardMaterial({color:0x08090b,roughness:.9}),nC);
+  cars.forEach((c,k)=>{o3.rotation.set(0,c[2]+Math.PI/2*0,0);o3.rotation.y=-c[2]+Math.PI/2;o3.scale.setScalar(1);o3.position.set(c[0],.62,c[1]);o3.updateMatrix();bm.setMatrixAt(k,o3.matrix);cc.setHex(pal[Math.floor(R()*pal.length)]);bm.setColorAt(k,cc);o3.position.set(c[0],1.3,c[1]);o3.updateMatrix();cm.setMatrixAt(k,o3.matrix);o3.position.set(c[0],.28,c[1]);o3.updateMatrix();wm.setMatrixAt(k,o3.matrix);});
+  if(nC){bm.instanceColor.needsUpdate=true;bm.castShadow=true;G.add(bm);G.add(cm);G.add(wm);}
+  const hm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.18,.75,8),new THREE.MeshStandardMaterial({color:0xb3261e,roughness:.5}),hyd.length),bmn=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,.3,.95,10),new THREE.MeshStandardMaterial({color:0x27402f,roughness:.7,metalness:.2}),bins.length);
+  o3.rotation.set(0,0,0);hyd.forEach((c,k)=>{o3.position.set(c[0],.38,c[1]);o3.updateMatrix();hm.setMatrixAt(k,o3.matrix);});bins.forEach((c,k)=>{o3.position.set(c[0],.48,c[1]);o3.updateMatrix();bmn.setMatrixAt(k,o3.matrix);});
+  G.add(hm);G.add(bmn);window.__props={cars:nC,hyd:hyd.length,bins:bins.length};}
 function okHighways(G,MG){
   const po={polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4},wm=new THREE.MeshStandardMaterial(Object.assign({color:0xf2f2ee,roughness:.6},po)),ym=new THREE.MeshStandardMaterial(Object.assign({color:0xe2b21c,roughness:.6},po)),cm=new THREE.MeshStandardMaterial({color:0xa8a9a6,roughness:.9}),gm=new THREE.MeshStandardMaterial({color:0xb9c0c6,metalness:.6,roughness:.4});
   let nSign=0;
@@ -1314,7 +1329,7 @@ function buildOkc(){
     [pm,am,hm].forEach(m=>{m.castShadow=false;m.frustumCulled=false;G.add(m);});}
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const lgm=new THREE.PointsMaterial({map:glowTex(),color:0xffc27a,size:7,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false});sc.userData.lampGlow=lgm;G.add(new THREE.Points(lg,lgm));
   const tN=tp.length/2,tL=new THREE.InstancedMesh(okLump(2.6),M(0xffffff,{roughness:.95}),tN),tT=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,3.4,5),M(0x2a2018),tN);
-  for(let k=0;k<tN;k++){const s2=.8+R()*.5;dmo.position.set(tp[k*2],4.4,tp[k*2+1]);dmo.scale.setScalar(s2);dmo.updateMatrix();tL.setMatrixAt(k,dmo.matrix);dmo.position.set(tp[k*2],1.7,tp[k*2+1]);dmo.scale.setScalar(1);dmo.updateMatrix();tT.setMatrixAt(k,dmo.matrix);}{const cc=new THREE.Color();for(let k=0;k<tN;k++){cc.setHSL(.2+R()*.08,.26+R()*.14,.13+R()*.1);tL.setColorAt(k,cc);}tL.instanceColor.needsUpdate=true;}G.add(tL);G.add(tT);
+  for(let k=0;k<tN;k++){const s2=.8+R()*.5;dmo.position.set(tp[k*2],4.4,tp[k*2+1]);dmo.scale.setScalar(s2);dmo.updateMatrix();tL.setMatrixAt(k,dmo.matrix);dmo.position.set(tp[k*2],1.7,tp[k*2+1]);dmo.scale.setScalar(1);dmo.updateMatrix();tT.setMatrixAt(k,dmo.matrix);}{const cc=new THREE.Color();for(let k=0;k<tN;k++){cc.setHSL(.2+R()*.08,.26+R()*.14,.13+R()*.1);tL.setColorAt(k,cc);}tL.instanceColor.needsUpdate=true;}G.add(tL);G.add(tT);try{okProps(G,R);}catch(e){console.warn('props',e);}
   /* AI traffic on real roads */
   const cols=[0xc94a3f,0x2f6fb3,0xe8e4d8,0x3a3f4a,0xe0b13a,0x2e8b6a,0x8a4fc9,0x1c1f2a],roads=OKD.r.filter(rd=>(rd.c==='primary'||rd.c==='secondary'||rd.c==='tertiary')&&rd.p.length>=6&&Math.abs(rd.p[0]-100)<1600&&rd.p[1]>-2600&&rd.p[1]<1600).map(rd=>({rd:rd,cum:okPathLen(rd.p)})).filter(r=>r.cum[r.cum.length-1]>140);
   const aiCars=[];for(let k=0;k<44&&roads.length;k++){const r=roads[Math.floor(R()*roads.length)],c2=carMesh(cols[k%cols.length],R()<.2,'head');c2.userData={r:r,s:R()*r.cum[r.cum.length-1],dir:R()<.5?1:-1,sp:0,max:7+R()*3};G.add(c2);aiCars.push(c2);}
@@ -1389,11 +1404,11 @@ function okDay(sc,G){
 }
 /* ===== world-space surface detail (roads, sidewalks, grass) ===== */
 const OKWET={value:+(new URLSearchParams(location.search).get('rain')||0)};window.__wet=OKWET;
-const PBT={};['asphalt','walk'].forEach(k=>{const w=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);w.needsUpdate=true;PBT[k]={d:{value:w},r:{value:w},k:{value:0}};});
+const PBT={};['asphalt','walk','brick','conc'].forEach(k=>{const w=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);w.needsUpdate=true;PBT[k]={d:{value:w},r:{value:w},k:{value:0}};});
 function okPBR(){const TL=new THREE.TextureLoader();TL.setCrossOrigin('anonymous');const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/';
   const set=(k,name)=>{let n=0;const done=()=>{if(++n===2){PBT[k].k.value=1;window.__pbr=window.__pbr||{};window.__pbr[k]='ok';}};
     ['diff','rough'].forEach(mp=>TL.load(base+name+'/'+name+'_'+mp+'_1k.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.colorSpace=mp==='diff'?THREE.SRGBColorSpace:THREE.NoColorSpace;PBT[k][mp==='diff'?'d':'r'].value=t;done();},undefined,e=>{window.__pbr=window.__pbr||{};window.__pbr[k]='fail '+mp;console.warn('PBR load failed',name,mp);}));};
-  set('asphalt','asphalt_03');set('walk','concrete_floor_02');}
+  set('asphalt','asphalt_03');set('walk','concrete_floor_02');set('brick','red_brick_03');set('conc','painted_concrete');}
 function okDetail(mat){
   const GL=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
@@ -1427,7 +1442,9 @@ float streak=fbm(vec2((wp.x+wp.z)*.9,wp.y*.045));float stain=smoothstep(.45,.82,
 float grime=ht*(.22+.2*fbm(wp.xz*.5))+stain+.08*fbm(wp.xz*.7+wp.y*.12);
 vec3 tint=vec3(.9+.16*hh,.93+.1*h2,.9+.16*(1.-hh));
 float kf=1.-smoothstep(140.,460.,length(wp-cameraPosition));
-diffuseColor.rgb*=mix(vec3(1.),tint*(1.-grime),kf)*(1.-.22*uWet);{float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(lu),diffuseColor.rgb,.8)*vec3(.97,.95,.93);}
+diffuseColor.rgb*=mix(vec3(1.),tint*(1.-grime),kf)*(1.-.22*uWet);
+{vec3 wn=normalize(cross(dFdx(wp),dFdy(wp)));float up=abs(wn.y);float fk=1.-smoothstep(35.,170.,length(wp-cameraPosition));float winM=1.-clamp((diffuseColor.b-diffuseColor.r)*4.,0.,1.);if(fk>.01&&up<.6&&winM>.01){float uu=abs(wn.x)>abs(wn.z)?wp.z:wp.x;vec2 pq=vec2(uu,wp.y)*.38;bool isB=diffuseColor.r>diffuseColor.g*1.22;vec3 t0,ta;if(isB){t0=texture2D(uBD,pq).rgb;ta=texture2D(uBD,pq,9.).rgb;}else{t0=texture2D(uCD,pq*.8).rgb;ta=texture2D(uCD,pq*.8,9.).rgb;}vec3 dt=clamp(t0/max(ta,vec3(.04)),.45,1.75);float k=(isB?uBK:uCK)*fk*winM*.85;diffuseColor.rgb*=mix(vec3(1.),vec3(dot(dt,vec3(.3,.59,.11))),k)*mix(vec3(1.),dt/max(dot(dt,vec3(.3,.59,.11)),.05),k*.35);}}
+{float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(lu),diffuseColor.rgb,.8)*vec3(.97,.95,.93);}
 #ifdef USE_MAP
 {float nf=1.-smoothstep(25.,140.,length(wp-cameraPosition));if(nf>.01){vec2 u0=vMapUv;float l0=dot(texture2D(map,u0).rgb,vec3(.3,.59,.11));float l1=dot(texture2D(map,u0+vec2(0.,.0035)).rgb,vec3(.3,.59,.11));float l2=dot(texture2D(map,u0+vec2(-.0045,0.)).rgb,vec3(.3,.59,.11));float l3=dot(texture2D(map,u0+vec2(0.,-.0035)).rgb,vec3(.3,.59,.11));float sh=clamp(l1-l0,0.,.5)*1.1+clamp(l2-l0,0.,.5)*.7;float sl=clamp(l0-l3,0.,.4)*.5;diffuseColor.rgb*=1.-sh*nf;diffuseColor.rgb+=sl*nf*.35;}}
 #endif
@@ -1436,8 +1453,8 @@ diffuseColor.rgb*=mix(vec3(1.),tint*(1.-grime),kf)*(1.-.22*uWet);{float lu=dot(d
   ms.forEach(m=>{if(m.userData.okf)return;m.userData.okf=1;const prev=m.onBeforeCompile;
     m.onBeforeCompile=function(sh,r){prev&&prev.call(this,sh,r);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWD;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWD=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.uniforms.uWet=OKWET;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWD;\nuniform float uWet;\n'+GL).replace('#include <map_fragment>','#include <map_fragment>\n'+code).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,roughnessFactor*.45,uWet);');};
-    m.customProgramCacheKey=()=>'okfac2';m.needsUpdate=true;});}
+      sh.uniforms.uWet=OKWET;sh.uniforms.uBD=PBT.brick.d;sh.uniforms.uBK=PBT.brick.k;sh.uniforms.uCD=PBT.conc.d;sh.uniforms.uCK=PBT.conc.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWD;\nuniform float uWet;\nuniform sampler2D uBD,uCD;uniform float uBK,uCK;\n'+GL).replace('#include <map_fragment>','#include <map_fragment>\n'+code).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,roughnessFactor*.45,uWet);');};
+    m.customProgramCacheKey=()=>'okfac3';m.needsUpdate=true;});}
 /* ===== time of day: sky, sun, moon, night lighting ===== */
 const OKT={hour:13,target:13,presets:[['Morning',9],['Midday',13],['Golden hour',17.3],['Dusk',18.9],['Night',23]],idx:1,envH:-99,lampT:0};
 const okSS=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
