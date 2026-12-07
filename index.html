@@ -126,7 +126,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
     <button class="hbtn" id="b-map" type="button">Survey map</button>
     <button class="hbtn" id="b-perf" type="button" aria-pressed="false">Light graphics</button>
     <button class="hbtn" id="b-traf" type="button">Traffic: Busy</button>
-    <button class="hbtn" id="b-look" type="button">Look: Stylized</button>
+    <button class="hbtn" id="b-look" style="display:none" type="button">Look: Stylized</button>
     <button class="hbtn" id="b-home" type="button" hidden>Commons</button>
   </div>
 </header>
@@ -144,7 +144,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=39"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=40"></script>
 <script>
 (function(){
 'use strict';
@@ -969,7 +969,7 @@ function okFullMap(){const o=cur;if(!o||o.name!=='okc')return;const m=$('#mm');m
   const n=okNear(o);okDraw(cv.getContext('2d'),440,560,320,-470,.135,true,o,n);$('#modal').classList.add('open');}
 function toOkc(){
   setScreen('okc');go('okc',null);const o=cur;if(!o.entered){o.entered=true;}
-  if(window.OKTiles&&renderer&&!o.scene.userData.tiles){o.scene.userData.tiles=1;window.OKTiles.start(o.scene,renderer,camera,()=>o.slot.position);}
+  if(false&&window.OKTiles&&renderer&&!o.scene.userData.tiles){o.scene.userData.tiles=1;window.OKTiles.start(o.scene,renderer,camera,()=>o.slot.position);}
   o.car.in=false;o.slot.visible=true;cam.pos.set(o.slot.position.x,5.4,o.slot.position.z+12);cam.look.set(o.slot.position.x,1.8,o.slot.position.z-7);cam.tpos.copy(cam.pos);cam.tlook.copy(cam.look);
   okSig='';moveTarget=null;nearDoor=null;okToastShow('Welcome downtown. Find the gold diamonds. Take the car north to find the Capitol.');}
 
@@ -1796,7 +1796,7 @@ function okUpdate(o,t,dt){
     if(acc>0)v+=(v<0?30:17)*dt;else if(acc<0)v-=(v>0?30:11)*dt;else v*=Math.max(0,1-1.1*dt);
     v=Math.max(-7,Math.min(KEYS.ShiftLeft?34:26,v));car.h+=st*dt*1.9*Math.max(-1,Math.min(1,v/6));
     let x=pc.position.x+Math.sin(car.h)*v*dt,z=pc.position.z+Math.cos(car.h)*v*dt;
-    const r1=o.push(x,z,2.2),r2=okPush(r1[0],r1[1],2.2,o.carRects);x=r2[0];z=r2[1];if(r1[2]||r2[2])v*=-.25;
+    const r1=o.push(x,z,2.2),r2=okPush(r1[0],r1[1],2.2,o.carRects);x=r2[0];z=r2[1];if(r1[2]||r2[2])v*=-.25;o.aiCars.forEach(c=>{if(!c.visible)return;const dx=x-c.position.x,dz=z-c.position.z,d=Math.hypot(dx,dz);if(d<3.6&&d>.01){const k=3.6/d;x=c.position.x+dx*k;z=c.position.z+dz*k;if(Math.abs(v)>3){v*=-.3;c.userData.sp=0;try{o.hit=(o.hit||0)+1;}catch(e){}}else v*=.5;}});
     x=Math.max(OKB.x0,Math.min(OKB.x1,x));z=Math.max(OKB.z0,Math.min(OKB.z1,z));car.v=v;pc.position.set(x,0,z);pc.rotation.y=car.h;slot.position.set(x,0,z);
     let inside=null;o.sigs.forEach(s=>{if(Math.abs(x-s.x)<10&&Math.abs(z-s.z)<10)inside=s;});
     if(inside&&car.inter!==inside){const axisEW=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h)),g=sigState(inside,t),red=axisEW?g==='ns':g==='ew';
