@@ -144,7 +144,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=37"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=38"></script>
 <script>
 (function(){
 'use strict';
@@ -1250,7 +1250,7 @@ function buildOkc(){
   /* sky, moon, ground */
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3800,32,24),new THREE.MeshBasicMaterial({map:skyTex(),side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));sky.renderOrder=-10;sc.add(sky);
   const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex(),fog:false,toneMapped:false,transparent:true,depthWrite:false}));moon.position.set(1400,1500,-3000);moon.scale.set(340,340,1);sc.add(moon);
-  const gt=okNoiseTex('#8a8a84',700,3),gr=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),M(0x6e6d68,{roughness:.95,map:gt}));mat.ground=gr.material;gr.rotation.x=-Math.PI/2;gr.position.y=-.03;sc.add(gr);
+  const gt=okNoiseTex('#8a8a84',700,3),gr=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),M(0x6e6d68,{roughness:.95,map:gt}));mat.ground=gr.material;gr.material.userData.keepFar=1;gr.rotation.x=-Math.PI/2;gr.position.y=-.03;sc.add(gr);
   /* roads */
   const MAJ={primary:1,secondary:1,tertiary:1},signalNodes=new Map(),rgrid=new Map(),dashes=[];
   OKD.r.forEach((rd,ri)=>{const c=rd.c,p=rd.p;if(c==='footway'||c==='pedestrian'||c==='cycleway'||c==='path'){okRibbon(MG,'walk',mat.walk,p,rd.w,.05);return;}
