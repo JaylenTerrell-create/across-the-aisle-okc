@@ -144,7 +144,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=38"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=39"></script>
 <script>
 (function(){
 'use strict';
@@ -1381,9 +1381,9 @@ function buildOkc(){
   for(let k=0;k<tN;k++){const s2=.8+R()*.5;dmo.position.set(tp[k*2],4.4,tp[k*2+1]);dmo.scale.setScalar(s2);dmo.updateMatrix();tL.setMatrixAt(k,dmo.matrix);dmo.position.set(tp[k*2],1.7,tp[k*2+1]);dmo.scale.setScalar(1);dmo.updateMatrix();tT.setMatrixAt(k,dmo.matrix);}{const cc=new THREE.Color();for(let k=0;k<tN;k++){cc.setHSL(.2+R()*.08,.26+R()*.14,.13+R()*.1);tL.setColorAt(k,cc);}tL.instanceColor.needsUpdate=true;}G.add(tL);G.add(tT);sc.userData.treesG=[tL,tT];try{okProps(G,R);}catch(e){console.warn('props',e);}
   /* AI traffic on real roads */
   const cols=[0xc94a3f,0x2f6fb3,0xe8e4d8,0x3a3f4a,0xe0b13a,0x2e8b6a,0x8a4fc9,0x1c1f2a],roads=OKD.r.filter(rd=>(rd.c==='primary'||rd.c==='secondary'||rd.c==='tertiary')&&rd.p.length>=6&&Math.abs(rd.p[0]-100)<1600&&rd.p[1]>-2600&&rd.p[1]<1600).map(rd=>({rd:rd,cum:okPathLen(rd.p)})).filter(r=>r.cum[r.cum.length-1]>140);
-  const aiCars=[];const dtr=roads.filter(r=>Math.abs(r.rd.p[0]+100)<900&&r.rd.p[1]>-700&&r.rd.p[1]<800);for(let k=0;k<150&&roads.length;k++){const pool=(dtr.length&&R()<.7)?dtr:roads,r=pool[Math.floor(R()*pool.length)],c2=carMesh(cols[k%cols.length],R()<.2,'head',R()<.18?'pickup':null);c2.userData={r:r,s:R()*r.cum[r.cum.length-1],dir:R()<.5?1:-1,sp:0,max:7+R()*3,i:k};G.add(c2);aiCars.push(c2);}
+  const aiCars=[];const dtr=roads.filter(r=>Math.abs(r.rd.p[0]+100)<900&&r.rd.p[1]>-700&&r.rd.p[1]<800);for(let k=0;k<320&&roads.length;k++){const pool=(dtr.length&&R()<.7)?dtr:roads,r=pool[Math.floor(R()*pool.length)],c2=carMesh(cols[k%cols.length],R()<.2,'head',R()<.18?'pickup':null);c2.userData={r:r,s:R()*r.cum[r.cum.length-1],dir:R()<.5?1:-1,sp:0,max:7+R()*3,i:k};G.add(c2);aiCars.push(c2);}
   const hwr=OKD.r.filter(rd=>rd.c==='motorway'&&rd.p.length>=6).map(rd=>({rd:rd,cum:okPathLen(rd.p)})).filter(r=>r.cum[r.cum.length-1]>180);
-  for(let k=0;k<240&&hwr.length;k++){const r=hwr[Math.floor(R()*hwr.length)],lane=Math.floor(R()*3)-1,hc=R()<.12?0xe8e4d8:cols[k%cols.length],c2=carMesh(hc,false,'head',R()<.25?'pickup':null);c2.userData={i:k,r:r,s:R()*r.cum[r.cum.length-1],dir:1,sp:0,max:20+R()*8,hw:1,off:lane*3.6+(R()<0?0:0)};G.add(c2);aiCars.push(c2);}
+  for(let k=0;k<400&&hwr.length;k++){const r=hwr[Math.floor(R()*hwr.length)],lane=Math.floor(R()*3)-1,hc=R()<.12?0xe8e4d8:cols[k%cols.length],c2=carMesh(hc,false,'head',R()<.25?'pickup':null);c2.userData={i:k,r:r,s:R()*r.cum[r.cum.length-1],dir:1,sp:0,max:20+R()*8,hw:1,off:lane*3.6+(R()<0?0:0)};G.add(c2);aiCars.push(c2);}
   const fw=OKD.r.filter(rd=>(rd.c==='footway'||rd.c==='pedestrian')&&rd.p.length>=4&&Math.abs(rd.p[0]+100)<700&&rd.p[1]>-450&&rd.p[1]<900).map(rd=>({rd:rd,cum:okPathLen(rd.p)})).filter(r=>r.cum[r.cum.length-1]>35);
   const npcs=[];for(let k=0;k<70&&fw.length;k++){const p=pedestrian(R),r=fw[Math.floor(R()*fw.length)];p.userData.ped={r:r,s:R()*r.cum[r.cum.length-1],dir:R()<.5?1:-1,sp:1.1+R()*.5};G.add(p);npcs.push(p);}
   /* player and car */
@@ -1946,11 +1946,11 @@ function okLook(on){okLookOn=on===undefined?!okLookOn:!!on;const o=window.__cur&
   const U=window.OKTiles&&window.OKTiles.U;if(U){if(U.uNear.__o===undefined){U.uNear.__o=U.uNear.value;U.uFar.__o=U.uFar.value;}U.uNear.value=okLookOn?0:U.uNear.__o;U.uFar.value=okLookOn?1e9:U.uFar.__o;}
   const b=document.getElementById('b-look');if(b)b.textContent='Look: '+(okLookOn?'Photoreal':'Stylized');return okLookOn;}
 window.__look=okLook;
-const OKTRAFL=[['Light',.5],['Normal',1.5],['Busy',2.5],['Rush hour',3.4]];let okTi=2;try{const q=localStorage.getItem('okt');if(q!==null&&q>=0&&q<4)okTi=+q;}catch(e){}
-const OKTRAF={city:0,hw:0};function okTrafApply(){const m=OKTRAFL[okTi][1];OKTRAF.city=Math.round(44*m);OKTRAF.hw=Math.round(70*m);const b=document.getElementById('b-traf');if(b)b.textContent='Traffic: '+OKTRAFL[okTi][0];}okTrafApply();window.__traf=function(i){if(i!==undefined)okTi=i;okTrafApply();return OKTRAF;};
+const OKTRAFL=[['Light',.5],['Normal',1.5],['Busy',2.5],['Rush hour',3.4],['Gridlock',5]];let okTi=3;try{const q=localStorage.getItem('okt');if(q!==null&&q>=0&&q<5)okTi=+q;}catch(e){}
+const OKTRAF={city:0,hw:0};function okTrafApply(){const m=OKTRAFL[okTi][1];OKTRAF.city=Math.round(60*m);OKTRAF.hw=Math.round(80*m);const b=document.getElementById('b-traf');if(b)b.textContent='Traffic: '+OKTRAFL[okTi][0];}okTrafApply();window.__traf=function(i){if(i!==undefined)okTi=i;okTrafApply();return OKTRAF;};
 function okQualityLabel(){const b=$('#b-perf');b.textContent='Graphics: '+QL[quality].n;b.setAttribute('aria-pressed',String(quality==='low'));}
 $('#b-look').addEventListener('click',()=>okLook());
-$('#b-traf').addEventListener('click',()=>{okTi=(okTi+1)%4;try{localStorage.setItem('okt',okTi);}catch(e){}okTrafApply();});
+$('#b-traf').addEventListener('click',()=>{okTi=(okTi+1)%5;try{localStorage.setItem('okt',okTi);}catch(e){}okTrafApply();});
 $('#b-perf').addEventListener('click',()=>{const ks=Object.keys(QL);quality=ks[(ks.indexOf(quality)+1)%ks.length];try{localStorage.setItem('okq',quality);}catch(e){}okQualityLabel();applyPerf();});
 okQualityLabel();
 $('#b-home').addEventListener('click',()=>toHub());
