@@ -141,7 +141,7 @@ body[data-screen="title"] #title{display:flex}
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=27"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=28"></script>
 <script>
 (function(){
 'use strict';
@@ -1808,7 +1808,7 @@ function okRender(){
         gr.enabled=false;comp.addPass(gr);
         post={comp:comp,scene:cur.scene,w:w,h:h,bl:bl,bk:bk,gr:gr,q:quality};}
       if(post.q!==quality){post=null;return okRender();}
-      post.bl.strength=PH.on?.38:.16;post.bk.enabled=PH.on&&PH.dof&&q.ao>0;post.gr.enabled=PH.on;post.gr.uniforms.uAmt.value=PH.on?PH.grade:0;post.gr.uniforms.uT.value=(performance.now()%1000)/1000;
+      post.bl.strength=PH.on?.38:.16;post.bk.enabled=PH.on&&PH.dof&&q.ao>0;post.gr.enabled=PH.on||q.ao>0;post.gr.uniforms.uAmt.value=PH.on?PH.grade:.55;post.gr.uniforms.uT.value=(performance.now()%1000)/1000;
       if(post.bk.enabled){post.bk.uniforms.focus.value=PH.focus;}
       post.comp.render();okShot();return;
     }catch(e){console.warn('post fx disabled',e);window.__noPost=true;post=null;}
