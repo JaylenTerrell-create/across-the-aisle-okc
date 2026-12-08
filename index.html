@@ -145,7 +145,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=64"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=66"></script>
 <script>
 (function(){
 'use strict';
@@ -1784,7 +1784,9 @@ function okTodStep(o,dt,t){
   if((o.nightF||0)>.02&&t-OKT.lampT>.4){OKT.lampT=t;const p=o.slot.position,L=o.lampLights,arr=o.lampPos||[];const best=[];for(let i=0;i<arr.length;i+=3){const dx=arr[i]-p.x,dz=arr[i+2]-p.z;best.push([dx*dx+dz*dz,i]);}best.sort((a,b)=>a[0]-b[0]);for(let k=0;k<L.length;k++){const b=best[k];if(b)L[k].position.set(arr[b[1]],arr[b[1]+1]-.4,arr[b[1]+2]);else L[k].position.set(0,-50,0);}}
   const hd=o.head;if(hd){const on=o.car.in&&(o.nightF||0)>.05;hd.intensity=on?o.nightF*o.LM*160:0;if(on){const pc=o.pcar,fx=Math.sin(o.car.h),fz=Math.cos(o.car.h);hd.position.set(pc.position.x+fx*2,.8,pc.position.z+fz*2);hd.target.position.set(pc.position.x+fx*30,0,pc.position.z+fz*30);hd.target.updateMatrixWorld();}}}
 function okTodCycle(){OKT.idx=(OKT.idx+1)%OKT.presets.length;OKT.target=OKT.presets[OKT.idx][1];okToastShow('Time of day: '+OKT.presets[OKT.idx][0]);}
-function sigState(s,t){const ph=Math.floor(t/10+s.off)%2;return ph===0?'ns':'ew';}
+function sigPhase(s,t){const u=t/10+s.off,ph=Math.floor(u)%2,tt=((u%1)+1)%1;return {ax:ph===0?'ns':'ew',tt:tt,green:tt<=.75,yellow:tt>.75&&tt<=.9,allred:tt>.9};}
+function sigState(s,t){const p=sigPhase(s,t);return p.allred?'all':p.ax;}
+window.__sigPhase=sigPhase;window.__sigState=sigState;
 /* base map for minimap and full map */
 let OKBASE=null;const OKBS=.3;
 function okBase(o){const X0=-4700,X1=3700,Z0=-4300,Z1=2700,w=Math.round((X1-X0)*OKBS),h=Math.round((Z1-Z0)*OKBS),c=cvs(w,h),g=c.getContext('2d');const X=x=>(x-X0)*OKBS,Z=z=>(z-Z0)*OKBS;
@@ -2021,8 +2023,8 @@ function okInsideMove(o,x,z){const I=o.intr,hx=I.w/2-.7,hz=I.d/2-.7;x=Math.max(O
 
 function okUpdate(o,t,dt){
   if(screen!=='okc')return;const slot=o.slot,car=o.car,pc=o.pcar;
-  {const LIT=[0xff3030,0xffc21a,0x2bff8a],DIM=[0x2a0808,0x2a2208,0x082a14];o.sigs.forEach(s=>{const g=sigState(s,t),nsg=g==='ns',tt=(((t/10+s.off)%1)+1)%1,yel=tt>.8;
-    [[0,nsg],[1,!nsg]].forEach(([ax,green])=>{const m=s.sets[ax],st=green?(yel?1:2):0;m.forEach((mt,k)=>mt.color.setHex(k===st?LIT[k]:DIM[k]));});});}
+  {const LIT=[0xff3030,0xffc21a,0x2bff8a],DIM=[0x2a0808,0x2a2208,0x082a14];o.sigs.forEach(s=>{const sp=sigPhase(s,t),nsg=sp.ax==='ns',yel=sp.yellow;
+    [[0,nsg],[1,!nsg]].forEach(([ax,green])=>{const m=s.sets[ax],st=green&&!sp.allred?(yel?1:2):0;m.forEach((mt,k)=>mt.color.setHex(k===st?LIT[k]:DIM[k]));});});}
   o.dev.crown.material.emissive.setHSL((t*.05)%1,.8,.55);o.dev.crown.material.color.setHSL((t*.05)%1,.8,.6);
   let ix=(KEYS.KeyD||KEYS.ArrowRight?1:0)-(KEYS.KeyA||KEYS.ArrowLeft?1:0),iz=(KEYS.KeyS||KEYS.ArrowDown?1:0)-(KEYS.KeyW||KEYS.ArrowUp?1:0);
   if(car.in){
@@ -2033,7 +2035,7 @@ function okUpdate(o,t,dt){
     const r1=o.push(x,z,2.2),r2=okPush(r1[0],r1[1],2.2,o.carRects);x=r2[0];z=r2[1];if(r1[2]||r2[2])v*=-.25;o.aiCars.forEach(c=>{if(!c.visible)return;const dx=x-c.position.x,dz=z-c.position.z,d=Math.hypot(dx,dz);if(d<3.6&&d>.01){const k=3.6/d;x=c.position.x+dx*k;z=c.position.z+dz*k;if(Math.abs(v)>3){v*=-.3;c.userData.sp=0;try{o.hit=(o.hit||0)+1;}catch(e){}}else v*=.5;}});
     x=Math.max(OKB.x0,Math.min(OKB.x1,x));z=Math.max(OKB.z0,Math.min(OKB.z1,z));car.v=v;pc.position.set(x,0,z);pc.rotation.y=car.h;slot.position.set(x,0,z);
     let inside=null;o.sigs.forEach(s=>{if(Math.abs(x-s.x)<10&&Math.abs(z-s.z)<10)inside=s;});
-    if(inside&&car.inter!==inside){const axisEW=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h)),g=sigState(inside,t),red=axisEW?g==='ns':g==='ew';
+    if(inside&&car.inter!==inside){const axisEW=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h)),g=sigState(inside,t),red=g!==(axisEW?'ew':'ns');
       if(red&&Math.abs(v)>3&&t>car.cool){ONE.fines++;ONE.pts=Math.max(0,ONE.pts-1);car.cool=t+4;okToastShow('Ran a red light. -1 civic point. Laws are rules we agreed on together.');okSig='';}}
     car.inter=inside;const fx=Math.sin(car.h),fz=Math.cos(car.h);{const ca=Math.cos(OKL.yaw),sa=Math.sin(OKL.yaw),bx=fx*ca+fz*sa,bz=-fx*sa+fz*ca;cam.tpos.set(x-bx*17,Math.max(1.6,10-Math.max(0,OKL.pitch)*7),z-bz*17);cam.tlook.set(x+bx*30,4+OKL.pitch*45,z+bz*30);}o.pav.userData.walk=false;slot.visible=false;
   }else{
@@ -2900,5 +2902,6 @@ if(typeof THREE!=='undefined'){
 }else{setScreen('title');}
 })();
 </script>
+<div id="credits" style="position:fixed;left:8px;bottom:4px;z-index:5;font:10px/1.3 system-ui,sans-serif;color:#fff;opacity:.45;pointer-events:none;text-shadow:0 1px 2px #000;max-width:60vw">Map data &copy; OpenStreetMap contributors (ODbL). Pedestrian model CesiumMan by Cesium (CC BY 4.0). Civic missions and volunteer opportunities are simulated.</div>
 </body>
 </html>
