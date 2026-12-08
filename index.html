@@ -144,7 +144,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=43"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=44"></script>
 <script>
 (function(){
 'use strict';
@@ -1313,7 +1313,7 @@ function buildOkc(){
   /* labels */
   OKLM.forEach(l=>{if(l.k==='M')return;const lb=makeLabel(l.name,{sw:Math.max(40,l.name.length*3.4),fs:58});lb.position.set(l.x,l.tall?330:(l.k==='T'?120:(l.k==='F'||l.k==='Q'||l.k==='Y'?190:48)),l.z);if(l.far)lb.userData.far=true;G.add(lb);labels3.push(lb);});
   /* Devon Tower */
-  const dv=new THREE.Group();dv.position.set(dev[0],0,dev[1]);G.add(dv);UVV=39;const gm=fmat('glass',3);
+  const dv=new THREE.Group();dv.position.set(dev[0],0,dev[1]);G.add(dv);UVV=39;const gm=M(0x6f98ad,{roughness:.18,metalness:.45,emissive:0x1d3f52,emissiveIntensity:.55});
   const tw=blk(dv,28,236,28,gm,0,22,0,R),tw2=blk(dv,28,236,28,gm,0,22,0,R);tw2.rotation.y=Math.PI/4;tw2.scale.set(.82,1,.82);
   const crown=new THREE.Mesh(new THREE.CylinderGeometry(1.2,10,36,4,1),GLOW(0x66e0ff,1.1));crown.rotation.y=Math.PI/4;crown.position.set(0,258+18,0);dv.add(crown);[[-1,0],[1,0],[0,-1],[0,1]].forEach(q=>{const w=new THREE.Mesh(new THREE.BoxGeometry(q[0]?1.4:15,22,q[0]?15:1.4),gm);w.position.set(q[0]*13.8,258+11,q[1]*13.8);dv.add(w);});const fin=new THREE.Mesh(new THREE.BoxGeometry(1.2,60,7),SILVER());fin.position.set(0,258+30,0);dv.add(fin);
   halo(dv,0xaee8ff,0,300,0,60,.5);halo(dv,0xff4a4a,0,318,0,14,.9);UVV=26.4;polys.push({p:[dev[0]-15,dev[1]-15,dev[0]+15,dev[1]-15,dev[0]+15,dev[1]+15,dev[0]-15,dev[1]+15],h:257});OKW.push=okMkPush(polys,50);
