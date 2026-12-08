@@ -145,7 +145,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=51"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=53"></script>
 <script>
 (function(){
 'use strict';
@@ -512,7 +512,7 @@ function makeAvatar(c){
 }
 function emote(av,type,dur){if(!av)return;av.userData.emote={type:type,start:T,end:T+(dur||1.2)};}
 function animAvatar(av,t){
-  const u=av.userData;if(!u.upper)return;
+  const u=av.userData;if(u.mix){const d=Math.min(.1,Math.max(0,t-(u.lt||t)));u.lt=t;u.mix.update(u.walk?d:0);return;}if(!u.upper)return;
   u.upper.position.y=reduce?0:Math.sin(t*2+u.phase)*.012;
   u.armL.rotation.set(0,0,-.07);u.armR.rotation.set(0,0,.07);u.head.rotation.set(0,0,0);u.legL.rotation.x=0;u.legR.rotation.x=0;
   if(u.walk){const s=Math.sin(t*9)*.65;u.legL.rotation.x=s;u.legR.rotation.x=-s;u.armL.rotation.x=-s*.6;u.armR.rotation.x=s*.6;}
@@ -692,7 +692,14 @@ function makeRealPerson(R){
   if(R()<.15&&!female){const cp=new THREE.Mesh(new THREE.SphereGeometry(.118,14,8,0,Math.PI*2,0,Math.PI*.5),S(pick(['#1f2a44','#7a2e2e','#222'])));cp.scale.set(.98,1.1,1.08);cp.position.y=.025;u.head.add(cp);const br=new THREE.Mesh(new THREE.BoxGeometry(.15,.01,.1),cp.material);br.position.set(0,.03,.14);u.head.add(br);}
   const bs=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,toneMapped:false}));bs.rotation.x=-Math.PI/2;bs.position.y=.03;bs.renderOrder=4;g.add(bs);
   g.scale.setScalar(female?.94+R()*.05:1.0+R()*.07);g.userData=u;u.phase=R()*6;return g;}
-function pedestrian(R){const a=makeRealPerson(R);a.userData.walk=true;return a;}
+const OKPED={on:false,src:null,clips:null,h:1,y0:0};
+function okLoadPed(){try{if(!window.THREEX||!THREEX.GLTFLoader||!THREEX.SkeletonUtils)return;new THREEX.GLTFLoader().load('models/ped/CesiumMan.glb',gl=>{OKPED.src=gl.scene;OKPED.clips=gl.animations;const bb=new THREE.Box3().setFromObject(gl.scene);OKPED.h=bb.max.y-bb.min.y||1;OKPED.y0=bb.min.y;OKPED.on=!!(gl.animations&&gl.animations.length);
+  try{if(scenes.dc&&cur&&cur.name==='dc'){delete scenes.dc;go('dc',[[0,2.5,44],[0,34,-330]],{instant:true});}}catch(e){}},undefined,e=>console.warn('ped',e));}catch(e){console.warn('ped',e);}}
+function okGlbPerson(R){const g=new THREE.Group(),m=THREEX.SkeletonUtils.clone(OKPED.src),s=(1.62+R()*.2)/OKPED.h;m.scale.setScalar(s);m.position.y=-OKPED.y0*s;
+  const k=.78+R()*.4,tint=new THREE.Color().setHSL(R(),.18+R()*.25,.5+R()*.18).multiplyScalar(1.2);
+  m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.copy(tint).lerp(new THREE.Color(1,1,1),.35);o.castShadow=true;o.frustumCulled=false;}});
+  g.add(m);const mix=new THREE.AnimationMixer(m),ac=mix.clipAction(OKPED.clips[0]);ac.play();ac.time=R()*ac.getClip().duration;mix.update(0);g.userData={walk:true,mix:mix,lt:0};return g;}
+function pedestrian(R){if(OKPED.on)return okGlbPerson(R);const a=makeRealPerson(R);a.userData.walk=true;return a;}
 function shed(p,side,zc,len){const g=new THREE.Group(),gr=M(0x1c3b2e,{roughness:.8});
   const roof=new THREE.Mesh(new THREE.BoxGeometry(5.2,.18,len),gr);roof.position.set(side*(7+2.7),3.9,zc);p.add(roof);
   for(let z=-len/2+.4;z<=len/2;z+=3.2)cyl(g,.07,.07,3.9,gr,side*(7+.35),.0,zc+z,6);
@@ -878,6 +885,7 @@ function buildDC(){
       peds.forEach(p=>{const u=p.userData;p.position.z+=u.dir*u.sp*dt;if(p.position.z<-300)p.position.z=50;if(p.position.z>50)p.position.z=-300;animAvatar(p,t);});
       flags.forEach((f,i)=>{f.rotation.y=Math.sin(t*2.2+i)*.25;f.scale.x=.94+Math.sin(t*5+i)*.05;});
       const a=lg.attributes.position,arr=a.array;for(let i=0;i<LN;i++){arr[i*3+1]-=dt*(.7+(i%5)*.12);arr[i*3]+=Math.sin(t*.8+i)*dt*.5+dt*.35;if(arr[i*3+1]<0){arr[i*3+1]=14+(i%7);arr[i*3]=(((i*37)%60)-30);}}a.needsUpdate=true;
+      slot.visible=false;
       if(screen==='title'){const a2=t*.07;cam.tpos.set(Math.sin(a2)*2.2,2.5+Math.sin(a2*.8)*.25,44);cam.tlook.set(Math.sin(a2*.6)*3,34,-330);}
     }};
 }
@@ -1991,7 +1999,7 @@ $('#gl').addEventListener('click',ev=>{
   window.addEventListener('pointermove',e=>{if(down&&cur&&cur.pav){cur.pav.rotation.y+=(e.clientX-lx)*.012;lx=e.clientX;}});
   window.addEventListener('pointerup',()=>{down=false;if(cur)cur.hold=false;});})();
 
-window.__okLoadCars=okLoadCars;setTimeout(okLoadCars,0);window.__PH=PH;window.__OKL=OKL;window.__gps=GPS;window.__gpsG=gpsGraph;window.__gpsR=gpsRoute;window.__gpsN=gpsNearest;window.__gpsGo=(x,z,n)=>gpsGo(cur,x,z,n||'Test');window.__fov0=42;window.__photo=okPhoto;window.__tod=function(h){OKT.target=h;OKT.hour=h;const o=cur;if(o&&o.sky)okTodApply(o,h,true);};window.__enter=function(k){const o=cur;const b=OKD.b.find(b=>okBType(b)===k)||OKD.b[0];okEnter(o,b);};window.__exit=function(){okExit(cur);};window.__cur=function(){return cur;};window.__okAt=okAt;window.__tp=function(x,z){if(cur&&cur.slot){cur.slot.position.set(x,0,z);if(cur.car&&cur.car.in){cur.pcar.position.set(x,0,z);cur.car.h=Math.PI;cur.car.v=0;}if(cur.pcar&&arguments[2])cur.pcar.position.set(x+3,0,z);}};window.__pos=function(){return cur&&cur.slot?[cur.slot.position.x,cur.slot.position.z]:null;};
+window.__okLoadCars=okLoadCars;setTimeout(okLoadCars,0);setTimeout(okLoadPed,0);window.__PH=PH;window.__OKL=OKL;window.__gps=GPS;window.__gpsG=gpsGraph;window.__gpsR=gpsRoute;window.__gpsN=gpsNearest;window.__gpsGo=(x,z,n)=>gpsGo(cur,x,z,n||'Test');window.__fov0=42;window.__photo=okPhoto;window.__tod=function(h){OKT.target=h;OKT.hour=h;const o=cur;if(o&&o.sky)okTodApply(o,h,true);};window.__enter=function(k){const o=cur;const b=OKD.b.find(b=>okBType(b)===k)||OKD.b[0];okEnter(o,b);};window.__exit=function(){okExit(cur);};window.__cur=function(){return cur;};window.__okAt=okAt;window.__tp=function(x,z){if(cur&&cur.slot){cur.slot.position.set(x,0,z);if(cur.car&&cur.car.in){cur.pcar.position.set(x,0,z);cur.car.h=Math.PI;cur.car.v=0;}if(cur.pcar&&arguments[2])cur.pcar.position.set(x+3,0,z);}};window.__pos=function(){return cur&&cur.slot?[cur.slot.position.x,cur.slot.position.z]:null;};
 /* main loop */
 let last=performance.now(),liftX=0,liftY=0;
 function frame(now){
