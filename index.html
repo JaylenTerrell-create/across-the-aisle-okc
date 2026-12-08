@@ -145,7 +145,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=66"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=67"></script>
 <script>
 (function(){
 'use strict';
@@ -424,12 +424,32 @@ function hancock(R,bm){const g=new THREE.Group();blk(g,24,54,6,fmat('glass',7),0
 function prudential(R,bm){const g=new THREE.Group();blk(g,13,34,11,fmat('glass',9),0,0,0,R);blk(g,9,10,8,fmat('glass',9),0,34,0,R);cyl(g,.1,.6,13,SILVER(),0,44,0,6);halo(g,0xcfe0ff,0,46,0,9,.35);beacon(g,0,57.5,0,2,bm);return g;}
 function monument(R,bm){const g=new THREE.Group(),o=cyl(g,1.0,2.9,46,STONE(),0,0,0,4);o.rotation.y=Math.PI/4;o.material.emissiveIntensity=.6;
   const tip=cyl(g,0,1.05,3.6,STONE(),0,46,0,4);tip.rotation.y=Math.PI/4;halo(g,0xffe6b8,0,20,0,16,.3,50);beacon(g,0,50.5,0,2.4,bm);return g;}
-function capitol(R){const g=new THREE.Group(),st=STONE();
-  blk(g,14,8,10,st,0,0,0,R);blk(g,11,6,9,st,-12.5,0,0,R);blk(g,11,6,9,st,12.5,0,0,R);
-  for(let i=-3;i<=3;i++)cyl(g,.4,.45,7,SILVER(),i*1.75,0,5.6,10);blk(g,14.6,1,2,st,0,7,5.4,R);
-  cyl(g,5.2,5.6,2.4,st,0,8,0,28);cyl(g,4.7,4.7,3.4,st,0,10.4,0,28);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;cyl(g,.18,.2,3.2,SILVER(),Math.sin(a)*4.6,10.5,Math.cos(a)*4.6,6);}
-  const dm=new THREE.Mesh(new THREE.SphereGeometry(4.6,32,16,0,Math.PI*2,0,Math.PI/2),M(0xe9e0cb,{emissive:0xa8803f,emissiveIntensity:.5,roughness:.6}));dm.position.y=13.8;dm.scale.y=1.05;g.add(dm);
-  cyl(g,.9,1.1,2.4,st,0,18.3,0,12);cyl(g,.35,.5,3,SILVER(),0,20.6,0,8);halo(g,0xffd9a0,0,12,4,32,.4);halo(g,0xffc27a,0,2,7,40,.22,10);return g;}
+function capitol(R){const g=new THREE.Group(),st=M(0xf1eee6,{emissive:0x8a8576,emissiveIntensity:.32,roughness:.55}),sh=M(0xd9d5ca,{emissive:0x6f6b5e,emissiveIntensity:.25,roughness:.7}),dk=M(0x5a5b60,{roughness:.6}),bz=M(0x4b3a24,{roughness:.4,metalness:.6});
+  /* terrace + grand steps */
+  blk(g,46,1.2,16,sh,0,0,1,R);[0,1,2,3,4].forEach(i=>blk(g,17-i*.6,.28,1.2,st,0,.0+i*.22+.0,8.2+(4-i)*.9,R));
+  /* wings: marble blocks with window bands, pilasters and flat cornices */
+  [-1,1].forEach(s=>{blk(g,13,6.2,9.5,st,s*13,1.2,0,R);blk(g,13.4,.5,9.9,sh,s*13,7.4,0,R);blk(g,13.6,.35,10.1,st,s*13,7.9,0,R);
+    for(let i=0;i<5;i++){blk(g,1.5,2.6,.15,dk,s*13+(i-2)*2.4,2.6,4.8,R);blk(g,1.7,.3,.3,st,s*13+(i-2)*2.4,5.3,4.85,R);blk(g,1.5,2.0,.15,dk,s*13+(i-2)*2.4,5.6,4.8,R);}
+    for(let i=0;i<6;i++)cyl(g,.3,.32,6.2,st,s*13+(i-2.5)*2.4+1.2,1.2,5.0,10);
+    blk(g,4.2,6.6,.9,st,s*19.5,1.2,2.8,R);blk(g,4.6,.4,1.2,sh,s*19.5,7.8,2.8,R);});
+  /* central block, portico, pediment */
+  blk(g,16,7.4,11,st,0,1.2,0,R);blk(g,16.6,.6,11.6,sh,0,8.6,0,R);
+  for(let i=-4;i<=4;i++)cyl(g,.42,.46,7.2,st,i*1.75,1.2,6.4,14);
+  blk(g,16.4,.9,3.2,sh,0,8.4,6.2,R);
+  {const sp=new THREE.Shape();sp.moveTo(-8.4,0);sp.lineTo(8.4,0);sp.lineTo(0,2.6);sp.closePath();const gm=new THREE.ExtrudeGeometry(sp,{depth:2.4,bevelEnabled:false}),pd=new THREE.Mesh(gm,st);pd.position.set(0,9.3,5.2);g.add(pd);
+   const sp2=new THREE.Shape();sp2.moveTo(-6.4,0);sp2.lineTo(6.4,0);sp2.lineTo(0,1.7);sp2.closePath();const pi=new THREE.Mesh(new THREE.ExtrudeGeometry(sp2,{depth:.2,bevelEnabled:false}),dk);pi.position.set(0,9.55,7.65);g.add(pi);}
+  /* drum and peristyle */
+  cyl(g,6.6,7.0,1.4,sh,0,9.0,0,36);cyl(g,5.8,6.0,.8,st,0,10.4,0,36);
+  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;cyl(g,.26,.28,3.6,st,Math.sin(a)*5.3,11.2,Math.cos(a)*5.3,10);}
+  cyl(g,5.9,5.9,.7,st,0,14.8,0,36);cyl(g,5.0,5.2,1.6,st,0,15.5,0,36);
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;blk(g,.5,1.0,.2,dk,Math.sin(a)*5.15,15.8,Math.cos(a)*5.15,R).rotation.y=a;}
+  /* cast-iron dome: lathe profile, ribs from faceting */
+  {const pr=[];for(let i=0;i<=14;i++){const t=i/14,a=t*Math.PI/2*.97,r=4.9*Math.cos(a)*(1-t*.08);pr.push(new THREE.Vector2(Math.max(.05,r),Math.sin(a)*6.4));}
+   const dm=new THREE.Mesh(new THREE.LatheGeometry(pr,24),M(0xf3f0e8,{emissive:0x8a8576,emissiveIntensity:.3,roughness:.5,flatShading:true}));dm.position.y=17.1;g.add(dm);}
+  /* lantern (tholos) and Statue of Freedom */
+  cyl(g,1.5,1.7,.5,st,0,23.2,0,16);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(g,.1,.12,1.7,st,Math.sin(a)*1.25,23.7,Math.cos(a)*1.25,6);}
+  cyl(g,1.5,1.5,.25,st,0,25.4,0,16);cyl(g,.45,1.2,1.1,st,0,25.65,0,16);cyl(g,.25,.4,1.3,bz,0,26.75,0,10);const hd=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),bz);hd.position.y=28.2;g.add(hd);cyl(g,.04,.18,.7,bz,0,28.35,0,6);
+  halo(g,0xfff2d0,0,14,6,46,.28);halo(g,0xffe2b0,0,3,9,52,.18,12);return g;}
 function dcBlock(R,w,h){const g=new THREE.Group(),st=STONE();blk(g,w,h,10,fmat('stone',2+Math.floor(R()*3)),0,0,0,R);const n=Math.max(4,Math.floor(w/2.6));
   for(let i=0;i<n;i++)cyl(g,.3,.34,h*.8,SILVER(),(i-(n-1)/2)*(w-2)/(n-1),0,5.4,8);blk(g,w+.8,.9,1.6,st,0,h*.8,5.2,R);blk(g,w+.8,.7,10.8,st,0,h,0,R);return g;}
 function church(R){const g=new THREE.Group(),b=fmat('brick',1);blk(g,8,11,16,b,0,0,0,R);blk(g,5,20,5,b,0,0,7,R);blk(g,3.6,3,3.6,M(0xe9e4d6),0,20,7,R);
@@ -778,7 +798,7 @@ function buildStreet(sc,R){
   [-1,1].forEach(sx=>[-45,-59].forEach((zf,ri)=>{let x=26;while(x<115){const len=12+R()*8,h=16+R()*(x>60?38:22),m=fmat(R()<.4?'brick':(R()<.5?'stone':'deco'),1+Math.floor(R()*3)),g=new THREE.Group();
     g.position.set(sx*(x+len/2),0,zf+(ri?-1:1)*7);blk(g,len,h,14,m,0,0,0,R);const cn=new THREE.Mesh(new THREE.BoxGeometry(len+.5,.6,14.5),HOLD());cn.position.y=h+.3;g.add(cn);B.add(g);x+=len;}}));
   /* avenue end: the Capitol, lit up */
-  const cp=capitol(R);cp.position.set(0,0,-190);cp.scale.setScalar(1.7);B.add(cp);halo(B,0xffb070,0,10,-200,120,.5,60);{const wbm=new THREE.SpriteMaterial({map:glowTex(),color:0xff4a4a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});const wm=monument(rng(7),wbm);wm.position.set(-95,0,-215);wm.scale.setScalar(2.6);B.add(wm);}
+  const cp=capitol(R);cp.position.set(0,0,-190);cp.scale.setScalar(2.0);B.add(cp);halo(B,0xffb070,0,10,-200,120,.5,60);{const wbm=new THREE.SpriteMaterial({map:glowTex(),color:0xff4a4a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});const wm=monument(rng(7),wbm);wm.position.set(-95,0,-215);wm.scale.setScalar(2.6);B.add(wm);}
   UVU=4.2;UVV=11;
   /* props: lamps, trees, hydrants, boxes */
   for(let z=10,i=0;z>-160;z-=17,i++){if(z<-42&&z>-62)continue;[-1,1].forEach(s=>{const l=lampPost(s);l.position.set(s*(HALF+.8),0,z+(s>0?4:0));P.add(l);col.circ.push([l.position.x,l.position.z,.4]);});}
@@ -798,6 +818,7 @@ function buildStreet(sc,R){
     [[1.9,0xff3030],[1.45,0x403010],[1.0,0x103018]].forEach((q,i)=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.14,12),BASIC(q[1]));l.position.set(-5*Math.sign(x),4.1+q[0]*.33+.45+.0,.19);l.position.y=4.9+(i===0?.42:i===1?0:-.42);g.add(l);});
     halo(g,0xff3030,-5*Math.sign(x),5.32,.3,2.6,.9);g.position.set(x,0,z);P.add(g);}
   signal(HALF+.9,-43.5);signal(-(HALF+.9),-60.5);
+  [[1,-8],[-1,-52]].forEach(q=>{const cv=cvs(512,96),c2=cv.getContext('2d');c2.fillStyle='#0b5a35';c2.fillRect(0,0,512,96);c2.strokeStyle='#fff';c2.lineWidth=5;c2.strokeRect(5,5,502,86);c2.fillStyle='#fff';c2.font='bold 52px sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('PENNSYLVANIA AVE NW',256,50);const tx=new THREE.CanvasTexture(cv);const sg=new THREE.Group();cyl(sg,.07,.07,4.6,IRON(),0,0,0,6);const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.5),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));pl.position.set(0,4.7,.09);sg.add(pl);const pl2=pl.clone();pl2.rotation.y=Math.PI;pl2.position.z=-.09;sg.add(pl2);sg.position.set(q[0]*(HALF+1.3),.2,q[1]);sg.rotation.y=Math.PI/2;P.add(sg);});
   [[HALF+.9,-43.5,'PENNSYLVANIA AVE'],[-(HALF+.9),-60.5,'C STREET NW']].forEach(q=>{const sg=streetSign(q[2],2.4);sg.position.set(q[0]-Math.sign(q[0])*.9,6.6,.15);const gg=new THREE.Group();gg.position.set(0,0,q[1]);gg.add(sg);P.add(gg);});
   busShelter(P,-(HALF+3.4),-2,-1);busShelter(P,HALF+3.4,-58.5+.0,1);[[-1,8],[1,2],[-1,-28],[1,-14],[1,-41],[-1,-63]].forEach(q=>{trashCan(P,q[0]*(HALF+4.3),q[1]);col.circ.push([q[0]*(HALF+4.3),q[1],.35]);});
   /* cars: queued at the red, plus cross traffic moving */
