@@ -145,7 +145,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=53"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=54"></script>
 <script>
 (function(){
 'use strict';
@@ -512,7 +512,7 @@ function makeAvatar(c){
 }
 function emote(av,type,dur){if(!av)return;av.userData.emote={type:type,start:T,end:T+(dur||1.2)};}
 function animAvatar(av,t){
-  const u=av.userData;if(u.mix){const d=Math.min(.1,Math.max(0,t-(u.lt||t)));u.lt=t;u.mix.update(u.walk?d:0);return;}if(!u.upper)return;
+  const u=av.userData;if(u.mix){const d=Math.min(.1,Math.max(0,t-(u.lt||t)));u.lt=t;u.mix.update(u.walk?d:d*.08);return;}if(!u.upper)return;
   u.upper.position.y=reduce?0:Math.sin(t*2+u.phase)*.012;
   u.armL.rotation.set(0,0,-.07);u.armR.rotation.set(0,0,.07);u.head.rotation.set(0,0,0);u.legL.rotation.x=0;u.legR.rotation.x=0;
   if(u.walk){const s=Math.sin(t*9)*.65;u.legL.rotation.x=s;u.legR.rotation.x=-s;u.armL.rotation.x=-s*.6;u.armR.rotation.x=s*.6;}
@@ -2426,15 +2426,17 @@ function okProtTick(o,dt,t){const P=o.__prot||(o.__prot={avs:[],t:25,sc:null,don
   if(P.done&&dd>140||dd>420){o.scene.remove(P.beam);P.avs.forEach(a=>{o.scene.remove(a);});P.sc=null;P.avs=[];P.grp&&o.scene.remove(P.grp);P.t=90;pr.style.display='none';}}
 document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&cur&&cur.__prot&&cur.__prot.near&&!cur.__prot.busy&&screen==='okc'&&!document.querySelector('#modal.open')){e.preventDefault();okProtOpen(cur,cur.__prot);}});
 window.__protestLog=()=>{try{return JSON.parse(localStorage.getItem('okprot')||'[]');}catch(e){return[];}};
-function okXWrap(o){const u=o.update;o.update=function(t,dt){u.call(this,t,dt);try{okRulesTick(this,dt,t);okProtTick(this,dt,t);okCamFix(this);}catch(e){if(!window.__xerr){window.__xerr=1;console.warn('okx',e);}}};}
+function okBrake(o){const pc=o.pcar;if(!pc)return;let b=pc.userData.brk;if(!b){b=pc.userData.brk=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:0xff1a1a,transparent:true,opacity:.95}),bb=new THREE.Box3().setFromObject(pc),rz=bb.min.z-.02,hw=Math.max(.5,(bb.max.x-bb.min.x)*.3);[-hw,hw].forEach(x=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.05),m);q.position.set(x,.78,rz);b.add(q);const g2=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.5),new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));g2.position.set(x,.78,rz-.05);g2.rotation.y=Math.PI;b.add(g2);});pc.add(b);}
+  b.visible=!!(o.car.in&&(KEYS.KeyS||KEYS.ArrowDown||KEYS.Space&&false));}
+function okXWrap(o){const u=o.update;o.update=function(t,dt){u.call(this,t,dt);try{okRulesTick(this,dt,t);okBrake(this);okProtTick(this,dt,t);okCamFix(this);}catch(e){if(!window.__xerr){window.__xerr=1;console.warn('okx',e);}}};}
 /* ===== settings panel ===== */
 function okSettings(){let E=$('#okset');if(!E){E=document.createElement('div');E.id='okset';E.style.cssText='position:fixed;inset:0;background:rgba(3,5,12,.8);z-index:45;display:none;align-items:center;justify-content:center;padding:16px';E.innerHTML='<div id="oksc" style="background:#0d1530;border:1px solid #2a3a6a;border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px;color:#fff;font:14px/1.5 system-ui"></div>';document.body.append(E);E.addEventListener('click',ev=>{if(ev.target===E)E.style.display='none';});}
   const box=E.querySelector('#oksc');function row(label,btn,fn){return '<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>'+label+'</span><button data-a="'+fn+'" style="padding:7px 12px;border-radius:9px;border:1px solid #3a4f8a;background:#14204a;color:#fff;font:600 13px system-ui;cursor:pointer;min-width:150px">'+btn+'</button></div>';}
   function draw(){box.innerHTML='<div style="display:flex;justify-content:space-between"><b style="font-size:18px">Settings</b><button data-a="close" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div><div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:8px">GRAPHICS</div>'+
-    row('Quality',$('#b-perf').textContent,'perf')+row('Traffic',$('#b-traf').textContent.replace('Traffic: ',''),'traf')+row('Time of day','Cycle (N)','tod')+row('Camera',OKR.autocam?'Auto angle: on':'Auto angle: off','cam')+
+    row('Quality',$('#b-perf').textContent,'perf')+row('Traffic',$('#b-traf').textContent.replace('Traffic: ',''),'traf')+row('Time of day','Cycle (N)','tod')+row('Rain & wet roads',OKWET.value>0?'Rain: on':'Rain: off','rain')+row('Camera',OKR.autocam?'Auto angle: on':'Auto angle: off','cam')+
     '<div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:12px">DRIVING CONTROLS</div><div style="margin:6px 0;color:#cfe0ff">W / S gas and brake · A / D steer · Shift boost<br>F get in or out of the car · Z left signal · C right signal · H hazard lights · Space horn<br>E interact · T talk to demonstrators · G map · N time of day · P photo mode</div>'+
     '<div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:12px">RULES</div><div style="margin:6px 0;color:#cfe0ff">Speeding, no signal, and hitting cars cost civic points and fines. Hitting a pedestrian is severe. Below 45 points your license is suspended for a minute.</div>'+row('Reset driving score','Reset','reset');
-    box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){E.style.display='none';return;}if(a==='perf')$('#b-perf').click();if(a==='traf')$('#b-traf').click();if(a==='tod')okTodCycle();if(a==='cam'){OKR.autocam=!OKR.autocam;try{localStorage.setItem('okautocam',OKR.autocam?'1':'0');}catch(e){}}if(a==='reset'){OKR.score=100;OKR.fines=0;OKR.lock=0;}draw();});}
+    box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){E.style.display='none';return;}if(a==='perf')$('#b-perf').click();if(a==='traf')$('#b-traf').click();if(a==='tod')okTodCycle();if(a==='cam'){OKR.autocam=!OKR.autocam;try{localStorage.setItem('okautocam',OKR.autocam?'1':'0');}catch(e){}}if(a==='rain')window.__rain();if(a==='reset'){OKR.score=100;OKR.fines=0;OKR.lock=0;}draw();});}
   draw();E.style.display='flex';}
 window.__settings=okSettings;
 /* ============ BOOT ============ */
