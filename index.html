@@ -124,8 +124,9 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
   <div class="hright">
     <span class="tag" id="sampletag">Sample data</span>
     <button class="hbtn" id="b-map" type="button">Survey map</button>
-    <button class="hbtn" id="b-perf" type="button" aria-pressed="false">Light graphics</button>
-    <button class="hbtn" id="b-traf" type="button">Traffic: Busy</button>
+    <button class="hbtn" id="b-set" type="button">Settings</button>
+    <button class="hbtn" id="b-perf" style="display:none" type="button" aria-pressed="false">Light graphics</button>
+    <button class="hbtn" id="b-traf" style="display:none" type="button">Traffic: Busy</button>
     <button class="hbtn" id="b-look" style="display:none" type="button">Look: Stylized</button>
     <button class="hbtn" id="b-home" type="button" hidden>Commons</button>
   </div>
@@ -144,7 +145,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm-h"><div class="card" id="mm"></div></div>
 
-<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=48"></script>
+<script>window.OKC_ION_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Ikg4bi1LRllBcVRFcTI5TG8iLCJqdGkiOiIzNzZjOTU4ZS01Y2IyLTRmMWItYjkxZC00YmYyYzk0Y2MyNzEiLCJpZCI6NTY0MjcyLCJzdWIiOiJKYXlsZW4xMiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJhY3Jvc3MtdGhlLWFpc2xlIiwiaWF0IjoxNzk2NjU2Nzc2fQ.JYtzxgKc4t4U2-lmXmA_d2wl5p5XJsq2y7nXZaY13mU";</script><script src="bundle.js?v=51"></script>
 <script>
 (function(){
 'use strict';
@@ -625,17 +626,17 @@ const CAR_TYPES={
   pickup:{W:1.95,body:[[2.4,.48],[2.45,.8],[2.2,1.02],[1.5,1.08],[.1,1.1],[.1,.95],[-2.4,.95],[-2.45,.55],[-2.3,.48]],cab:[[1.45,1.06],[.85,1.6],[.25,1.6],[.1,1.08]]},
   hatch:{W:1.75,body:[[2.0,.38],[2.05,.6],[1.8,.8],[1.0,.88],[-1.9,.9],[-2.05,.7],[-2.05,.42],[-1.9,.38]],cab:[[.95,.88],[.35,1.42],[-1.7,1.46],[-1.95,.92]]}};
 const OKCARS={on:false,list:['sedan','sedan-sports','hatchback-sports','suv','suv-luxury','van','taxi','police','delivery','truck','ambulance','firetruck','garbage-truck']};
-function okLoadCars(){try{if(!window.THREEX||!THREEX.GLTFLoader)return;const q=new URLSearchParams(location.search).get('cars');if(q!=='kenney')return;const L=new THREEX.GLTFLoader();let n=0;OKCARS.list.forEach(k=>L.load('models/'+k+'.glb',gl=>{OKCARS[k]=gl.scene;if(++n===OKCARS.list.length)OKCARS.on=true;},undefined,()=>{n++;}));}catch(e){console.warn('cars',e);}}
+function okLoadCars(){try{if(!window.THREEX||!THREEX.GLTFLoader)return;const q=new URLSearchParams(location.search).get('cars');if(q!=='kenney')return;const L=new THREEX.GLTFLoader();let n=0;OKCARS.list.forEach(k=>L.load('models/'+k+'.glb',gl=>{OKCARS[k]=gl.scene;if(++n===OKCARS.list.length){OKCARS.on=true;try{if(scenes.dc&&cur&&cur.name==='dc'){delete scenes.dc;go('dc',[[0,2.5,44],[0,34,-330]],{instant:true});}}catch(e){}}},undefined,()=>{n++;}));}catch(e){console.warn('cars',e);}}
 function okCarGLB(tk,taxi,lit){
   if(!OKCARS.on)return null;const pk=a=>a[Math.floor(Math.random()*a.length)];
-  const nm=taxi?'taxi':({sedan:pk(['sedan','sedan','sedan-sports']),suv:pk(['suv','suv-luxury','van']),hatch:'hatchback-sports',pickup:pk(['truck','delivery'])})[tk]||'sedan';
+  const nm=taxi?'taxi':({sedan:pk(['sedan','sedan','sedan-sports']),suv:pk(['suv','suv-luxury','van']),hatch:'hatchback-sports',pickup:pk(['truck','delivery']),police:'police',limo:'suv-luxury',blk:'suv-luxury'})[tk]||'sedan';
   const src=OKCARS[nm];if(!src)return null;const g=new THREE.Group(),m=src.clone(true),S=1.65;m.scale.setScalar(S);
-  m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.userData.car=1;o.material.roughness=Math.min(o.material.roughness,.55);o.castShadow=true;o.receiveShadow=false;}});g.add(m);
+  m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.userData.car=1;o.material.roughness=Math.min(o.material.roughness,.55);o.castShadow=true;o.receiveShadow=false;if(tk==='limo'||tk==='blk')o.material.color.setHex(0x1c1c20);}});g.add(m);
   const bb=new THREE.Box3().setFromObject(m),fz=bb.max.z,rz=bb.min.z,hw=(bb.max.x-bb.min.x)*.3;
   if(lit==='head'){[-hw,hw].forEach(x=>halo(g,0xfff2d0,x,.8,fz+.1,1.6,.5));}else{[-hw,hw].forEach(x=>halo(g,0xff2a2a,x,.85,rz-.1,1.2,.7));}
   return g;}
 function carMesh(col,taxi,lit,type){
-  const tk=type||['sedan','sedan','suv','hatch','pickup','suv'][Math.floor(Math.random()*6)],T=CAR_TYPES[tk],g=new THREE.Group();
+  const tk=type||['sedan','sedan','suv','hatch','pickup','suv'][Math.floor(Math.random()*6)],T=CAR_TYPES[tk]||CAR_TYPES.sedan,g=new THREE.Group();
   {const gg=okCarGLB(tk,taxi,lit);if(gg)return gg;}
   const paint=new THREE.MeshPhysicalMaterial({color:col,metalness:.55,roughness:.28,clearcoat:1,clearcoatRoughness:.06});paint.userData.car=1;
   const glass=carMat('glass',()=>{const m=new THREE.MeshStandardMaterial({color:0x141c26,metalness:.9,roughness:.06});m.userData.car=1;return m;});
@@ -786,7 +787,7 @@ function buildStreet(sc,R){
     [[1.9,0xff3030],[1.45,0x403010],[1.0,0x103018]].forEach((q,i)=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.14,12),BASIC(q[1]));l.position.set(-5*Math.sign(x),4.1+q[0]*.33+.45+.0,.19);l.position.y=4.9+(i===0?.42:i===1?0:-.42);g.add(l);});
     halo(g,0xff3030,-5*Math.sign(x),5.32,.3,2.6,.9);g.position.set(x,0,z);P.add(g);}
   signal(HALF+.9,-43.5);signal(-(HALF+.9),-60.5);
-  [[HALF+.9,-43.5,'BROADWAY'],[-(HALF+.9),-60.5,'BOYLSTON ST']].forEach(q=>{const sg=streetSign(q[2],2.4);sg.position.set(q[0]-Math.sign(q[0])*.9,6.6,.15);const gg=new THREE.Group();gg.position.set(0,0,q[1]);gg.add(sg);P.add(gg);});
+  [[HALF+.9,-43.5,'PENNSYLVANIA AVE'],[-(HALF+.9),-60.5,'C STREET NW']].forEach(q=>{const sg=streetSign(q[2],2.4);sg.position.set(q[0]-Math.sign(q[0])*.9,6.6,.15);const gg=new THREE.Group();gg.position.set(0,0,q[1]);gg.add(sg);P.add(gg);});
   busShelter(P,-(HALF+3.4),-2,-1);busShelter(P,HALF+3.4,-58.5+.0,1);[[-1,8],[1,2],[-1,-28],[1,-14],[1,-41],[-1,-63]].forEach(q=>{trashCan(P,q[0]*(HALF+4.3),q[1]);col.circ.push([q[0]*(HALF+4.3),q[1],.35]);});
   /* cars: queued at the red, plus cross traffic moving */
   const cc=[0xc9ccd6,0x1b1f2b,0x6b1d22,0x2d3b5a,0x8a8e99];
@@ -864,7 +865,7 @@ function buildDC(){
   [['thru',[40,130,230,310],10],['opp',[20,90,170,260,340],9.5],['right',[60,200],8],['left',[40,150],8],['enter',[0,150],8],['enter2',[60,180],8]].forEach(q=>q[1].forEach((s0,i)=>addCar(paths[q[0]],s0,q[2]+i%2,cols[(i+q[2])%cols.length|0])));
   /* the motorcade: police lead, black SUVs, the limo, trail cars, strobing */
   const mpath=path(3.8,Z0+10,PI,[['f',430]]),mc=[],spec=[['pol',0],['pol',1],['suv',2],['suv',3],['limo',4],['suv',5],['suv',6],['pol',7],['pol',8]];
-  spec.forEach(([k,i])=>{const c=addCar(mpath,-i*11,14,k==='pol'?0x16181d:0x050506,k==='limo'?'sedan':(k==='pol'?'sedan':'suv'),{mot:1,lead:i,pol:k==='pol'});if(k==='limo')c.scale.set(1.12,1.12,1.18);
+  spec.forEach(([k,i])=>{const c=addCar(mpath,-i*11,14,k==='pol'?0x16181d:0x050506,k==='limo'?'limo':(k==='pol'?'police':'blk'),{mot:1,lead:i,pol:k==='pol'});if(k==='limo')c.scale.set(1.12,1.12,1.18);
     const bar=new THREE.Group();[[-.45,0xff2020],[.45,0x2060ff]].forEach(([x,col])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.14,.3),new THREE.MeshBasicMaterial({color:col}));b.position.set(x,1.62,0);bar.add(b);bar.userData[x<0?'r':'b']=b;const hl=halo(bar,col,x,1.7,0,3.2,.0);bar.userData[x<0?'hr':'hb']=hl;});
     if(k!=='limo'){c.add(bar);c.userData.bar=bar;}mc.push(c);});
   /* pedestrians on the sidewalks */
@@ -881,7 +882,7 @@ function buildDC(){
     }};
 }
 function buildHub(){
-  const sc=mk(0x0a1020,18,95);lighting(sc,{key:1.0,hemi:.9});backdrop(sc,7);sc.fog.density=.0046;
+  const sc=mk(0x0a1020,18,95);lighting(sc,{key:1.0,hemi:.9});sc.fog.density=.0046;
   const R0=rng(77),city=buildStreet(sc,R0);
   const doors=[{id:'wall',name:'The Data Wall',color:0x2ec4b6,side:-1,z:-10},{id:'town',name:'Who Decides?',color:0xffb347,side:1,z:-10},{id:'table',name:'The Round Table',color:0xff6b5b,side:-1,z:-25},{id:'send',name:'Send It',color:0x6c87ff,side:1,z:-25}];
   const ds=[];
@@ -1024,7 +1025,7 @@ function okHud(o,t){
       car.in?btn('Get out  (F)',()=>okCarToggle()):(n.carNear?btn('Get in the car  (F)',()=>okCarToggle(),'primary'):btn('Find my car',()=>okFindCar())),
       btn('Full map  (M)',()=>okFullMap()),btn('Back to The Commons',()=>toHub())));
 }
-function okCarToggle(){const o=cur;if(!o||o.name!=='okc')return;const car=o.car,pc=o.pcar,s=o.slot;
+function okCarToggle(){const o=cur;if(!o||o.name!=='okc')return;if(OKR.lock>0&&!o.car.in){okToastShow('License suspended for '+Math.ceil(OKR.lock)+' more seconds.');return;}const car=o.car,pc=o.pcar,s=o.slot;
   if(!car.in){if(Math.hypot(pc.position.x-s.position.x,pc.position.z-s.position.z)>8)return;car.in=true;car.v=0;car.h=pc.rotation.y;s.visible=false;}
   else{car.in=false;car.v=0;const r=o.push(pc.position.x+Math.cos(car.h)*3.2,pc.position.z-Math.sin(car.h)*3.2,.5);s.position.set(r[0],0,r[1]);s.visible=true;}
   okSig='';}
@@ -1354,7 +1355,7 @@ function buildOkc(){
   const chaseP=okLL(35.46806,-97.51389);let chaseB=null,chd=1e9;
   OKD.b.forEach((b,i)=>{const c=okCen(b.p),d=Math.hypot(c[0]-chaseP[0],c[1]-chaseP[1]);if(d<chd&&b.k!=='yes'||(d<chd&&d<60)){}if(d<chd&&(b.k==='office'||b.k==='commercial'||b.k==='yes')){chd=d;chaseB=b;}});
   if(chaseB&&chd<70){chaseB.h=152;chaseB.n='Chase Tower';chaseB.e=0;}
-  OKD.b.forEach((b,i)=>{const bb=okBB(b.p);if((bb[1]-bb[0])*(bb[3]-bb[2])<14)return;const c=okCen(b.p),core=Math.abs(c[0]+100)<700&&c[1]>-520&&c[1]<900;
+  OKD.b.forEach((b,i)=>{const bb=okBB(b.p);if((bb[1]-bb[0])*(bb[3]-bb[2])<14)return;const c=okCen(b.p),core=Math.abs(c[0]+100)<1900&&c[1]>-2800&&c[1]<1700;
     if(b.n==='Oklahoma State Capitol'){polys.push({p:b.p,h:20});return;}
     let h=b.h||okEstH(b,i,core);if(b.n==='Devon Energy Center')h=28;if(b.n==='First National Center')h=52;
     if(b.k==='greenhouse'){const pts=[];for(let k=0;k<b.p.length;k+=2)pts.push(new THREE.Vector2(b.p[k],-b.p[k+1]));const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:12,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.35,roughness:.05,metalness:.3,emissive:0x5ab0e0,emissiveIntensity:.5,side:THREE.DoubleSide}));G.add(m);return;}
@@ -1902,7 +1903,7 @@ function okUpdate(o,t,dt){
 
 function go(name,view,opts){
   if(!scenes[name]){const b={creator:()=>stage(false),finale:()=>stage(true),hub:buildHub,dc:buildDC,okc:buildOkc,wall:buildWall,town:buildTown,table:buildTable}[name];scenes[name]=b();}
-  cur=scenes[name];cur.name=name;refreshPlayer(cur);camera.far=name==='okc'?4400:700;camera.near=name==='okc'?.6:.1;camera.updateProjectionMatrix();
+  cur=scenes[name];cur.name=name;if(name==='okc'&&!cur.__x){cur.__x=1;okXWrap(cur);}refreshPlayer(cur);camera.far=name==='okc'?4400:700;camera.near=name==='okc'?.6:.1;camera.updateProjectionMatrix();
   if(cur.pav&&cur.pav.userData)cur.pav.userData.walk=false;
   if(view)setView(view[0],view[1],opts&&opts.instant);
   if(renderer)applyPerf();
@@ -2030,7 +2031,7 @@ window.__look=okLook;(function(){let n=0,t0=performance.now(),low=0;function f()
 const OKTRAFL=[['Light',.5],['Normal',1.5],['Busy',2.5],['Rush hour',3.4],['Gridlock',5]];let okTi=3;try{const q=localStorage.getItem('okt');if(q!==null&&q>=0&&q<5)okTi=+q;}catch(e){}
 const OKTRAF={city:0,hw:0};function okTrafApply(){const m=OKTRAFL[okTi][1];OKTRAF.city=Math.round(60*m);OKTRAF.hw=Math.round(80*m);const b=document.getElementById('b-traf');if(b)b.textContent='Traffic: '+OKTRAFL[okTi][0];}okTrafApply();window.__traf=function(i){if(i!==undefined)okTi=i;okTrafApply();return OKTRAF;};
 function okQualityLabel(){const b=$('#b-perf');b.textContent='Graphics: '+QL[quality].n;b.setAttribute('aria-pressed',String(quality==='low'));}
-$('#b-look').addEventListener('click',()=>okLook());
+$('#b-look').addEventListener('click',()=>okLook());$('#b-set').addEventListener('click',okSettings);
 $('#b-traf').addEventListener('click',()=>{okTi=(okTi+1)%5;try{localStorage.setItem('okt',okTi);}catch(e){}okTrafApply();});
 $('#b-perf').addEventListener('click',()=>{const ks=Object.keys(QL);quality=ks[(ks.indexOf(quality)+1)%ks.length];try{localStorage.setItem('okq',quality);}catch(e){}okQualityLabel();applyPerf();});
 okQualityLabel();
@@ -2311,6 +2312,123 @@ function openMap(){
 }
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeMap();});
 
+/* ===== Driving rules, consequences, signals, protests, auto camera, settings ===== */
+const OKR={score:100,fines:0,sig:0,haz:false,lock:0,cool:{},log:[],seen:0,lastHit:0,over:0,hdg:[],autocam:true,sigT:0,sigH:0};
+try{const q=localStorage.getItem('okautocam');if(q==='0')OKR.autocam=false;}catch(e){}
+function okLimit(x,z){return (Math.abs(x+100)<1000&&z>-800&&z<900)?15:22;}
+function okCool(k,s){const n=performance.now();if(OKR.cool[k]&&n-OKR.cool[k]<s*1000)return false;OKR.cool[k]=n;return true;}
+function okPenalty(kind,pts,fine,msg,severe){OKR.score=Math.max(0,OKR.score-pts);OKR.fines+=fine;OKR.log.push({t:Date.now(),kind:kind,pts:pts,fine:fine});
+  try{const L=JSON.parse(localStorage.getItem('okdrivelog')||'[]');L.push({t:Date.now(),kind:kind,pts:pts,fine:fine});localStorage.setItem('okdrivelog',JSON.stringify(L.slice(-200)));}catch(e){}
+  okToastShow((severe?'⚠ ':'')+msg+'  −'+pts+' civic points, $'+fine+' fine');
+  if(OKR.score<45&&OKR.lock<=0){OKR.lock=60;okToastShow('License suspended for 60 s. You have to walk.');const o=cur;if(o&&o.car&&o.car.in)okCarToggle();}}
+function okHorn(){try{const A=window.__okac||(window.__okac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=392;g.gain.value=.06;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+.35);}catch(e){}}
+document.addEventListener('keydown',e=>{if(screen!=='okc'||!cur||!cur.car||document.querySelector('#modal.open')||document.querySelector('#okprot.open'))return;
+  if(e.code==='KeyH'){OKR.haz=!OKR.haz;if(OKR.haz)OKR.sig=0;okToastShow('Hazard lights '+(OKR.haz?'on':'off'));}
+  else if(cur.car.in&&e.code==='KeyZ'){OKR.sig=OKR.sig===-1?0:-1;OKR.haz=false;OKR.sigH=cur.car.h;okToastShow(OKR.sig?'Left signal on':'Signal off');}
+  else if(cur.car.in&&e.code==='KeyC'){OKR.sig=OKR.sig===1?0:1;OKR.haz=false;OKR.sigH=cur.car.h;okToastShow(OKR.sig?'Right signal on':'Signal off');}
+  else if(cur.car.in&&e.code==='Space'){okHorn();}});
+function okRulesHud(o,mph,lim,show){let h=$('#okrules');if(!h){h=document.createElement('div');h.id='okrules';h.style.cssText='position:fixed;right:16px;top:calc(var(--bar,48px) + 64px);z-index:26;background:rgba(10,18,36,.9);color:#fff;border:1px solid rgba(74,163,255,.5);border-radius:12px;padding:8px 12px;font:600 13px system-ui;line-height:1.5;min-width:170px;display:none';document.body.append(h);}
+  if(!show){h.style.display='none';return;}h.style.display='block';const bl=Math.floor(performance.now()/450)%2===0,L=OKR.haz||OKR.sig===-1,Rr=OKR.haz||OKR.sig===1;
+  h.innerHTML='<div style="font-size:11px;letter-spacing:.14em;color:#8fb4e8">CIVIC DRIVING</div><div style="font-size:22px;font-weight:800;color:'+(OKR.score>75?'#7dffb0':OKR.score>50?'#ffd166':'#ff6b6b')+'">'+OKR.score+'<span style="font-size:12px;font-weight:600;color:#8fb4e8"> / 100</span></div><div>'+mph+' mph <span style="color:'+(mph>lim*1.25?'#ff6b6b':'#8fb4e8')+'">(limit '+lim+')</span></div><div>Fines $'+OKR.fines+'</div><div style="font-size:18px"><span style="color:'+(L&&bl?'#ffb000':'#445')+'">◀</span> <span style="color:'+(OKR.haz&&bl?'#ffb000':'#445')+'">⚠</span> <span style="color:'+(Rr&&bl?'#ffb000':'#445')+'">▶</span></div>';}
+function okSigLights(o,t){const p=o.pcar;if(!p.userData.sg){p.userData.sg=[];[[-.8,2.3,-1],[.8,2.3,1],[-.8,-2.3,-1],[.8,-2.3,1]].forEach(q=>{const s=halo(p,0xffa800,q[0],.75,q[1],1.3,0);s.userData.side=q[2];p.userData.sg.push(s);});}
+  const on=Math.floor(t*2.6)%2===0;p.userData.sg.forEach(s=>{s.material.opacity=(on&&(OKR.haz||OKR.sig===s.userData.side))?.95:0;});}
+function okRulesTick(o,dt,t){const car=o.car,pc=o.pcar,p=o.slot.position;if(OKR.lock>0){OKR.lock-=dt;if(OKR.lock<=0){OKR.lock=0;OKR.score=Math.max(OKR.score,55);okToastShow('License restored. Drive carefully.');}}
+  okSigLights(o,t);const mph=Math.round(Math.abs(car.v)*2.237),lim=Math.round(okLimit(p.x,p.z)*2.237);okRulesHud(o,mph,lim,car.in);
+  if(!car.in){OKR.hdg=[];return;}
+  if(OKR.score<100&&Math.floor(t)%20===0&&okCool('heal',19))OKR.score=Math.min(100,OKR.score+1);
+  /* speeding */
+  if(Math.abs(car.v)>okLimit(p.x,p.z)*1.25){OKR.over+=dt;if(OKR.over>3&&okCool('speed',25)){okPenalty('speeding',5,100,'Speeding ('+mph+' in a '+lim+')');OKR.over=0;}}else OKR.over=Math.max(0,OKR.over-dt);
+  /* crashes with traffic */
+  if((o.hit||0)!==OKR.lastHit){OKR.lastHit=o.hit||0;if(okCool('crash',3))okPenalty('collision',8,150,'You hit another car',true);}
+  /* pedestrians and protesters */
+  const vict=o.npcs.concat((o.__prot&&o.__prot.avs)||[]);for(let i=0;i<vict.length;i++){const n=vict[i];if(n.userData.down>0||!n.visible)continue;const d=Math.hypot(n.position.x-p.x,n.position.z-p.z);if(d<2.3&&Math.abs(car.v)>2.5){n.userData.down=10;n.rotation.z=Math.PI/2;n.position.y=.35;car.v*=.2;okPenalty('hit pedestrian',30,750,'You hit a pedestrian. Police and EMS are on the way.',true);OKR.lock=Math.max(OKR.lock,20);const nn=document.createElement('div');}}
+  vict.forEach(n=>{if(n.userData.down>0){n.userData.down-=dt;if(n.userData.down<=0){n.userData.down=0;n.rotation.z=0;n.position.y=.2;}}});
+  /* turning without signalling */
+  OKR.hdg.push([t,car.h]);while(OKR.hdg.length&&t-OKR.hdg[0][0]>1.4)OKR.hdg.shift();
+  if(OKR.hdg.length>3&&Math.abs(car.v)>4){const dh=car.h-OKR.hdg[0][1],dir=dh<0?1:-1;if(Math.abs(dh)>.6){if(OKR.sig!==dir&&!OKR.haz&&okCool('nosig',10))okPenalty('no signal',3,50,'Turned without signaling');else if(OKR.sig===dir){OKR.score=Math.min(100,OKR.score+1);}OKR.hdg=[];if(OKR.sig===dir)OKR.sig=0;}}
+  if(OKR.sig&&Math.abs(car.h-OKR.sigH)>1.2){OKR.sig=0;}
+  /* lock enforcement */
+  if(OKR.lock>0&&car.in){car.v=0;}}
+/* auto camera: pull the camera in front of anything between it and the player */
+function okCamFix(o){if(!OKR.autocam||window.__camLock||o.inside)return;const p=o.slot.position,tp=cam.tpos;const dx=tp.x-p.x,dz=tp.z-p.z,N=16;let hitK=-1;
+  for(let k=N;k>=3;k--){const f=k/N,sx=p.x+dx*f,sz=p.z+dz*f;const r=o.push(sx,sz,.9);if(r&&r[2]){hitK=k;}else if(hitK>0)break;}
+  if(hitK>0){const f=Math.max(.18,(hitK-3)/N);tp.x=p.x+dx*f;tp.z=p.z+dz*f;tp.y=Math.max(tp.y,2.4+(1-f)*7);}
+  if(tp.y<1.4)tp.y=1.4;}
+/* ===== spontaneous protests ===== */
+const OKPROT=[
+ {id:'phones',title:'Phones in class',place:'students and teachers',sides:[
+  {name:'Student group',sign:'LET US KEEP OUR PHONES',open:'My mom works nights. My phone is how she reaches me and how I check my bus. Locking it in a pouch punishes everybody for what a few people do. But honestly, I get distracted too.',
+   ask:'A fair middle? Phones away during tests and lectures, but with us if there is an emergency. We would take that deal.',
+   restate:'Thank you for hearing the real reason. Most of us are not scrolling, we are checking in with family.',
+   argue:'That is exactly the problem. Adults decide things about us without asking us.',dismiss:'Wow. Okay. This is why nobody trusts the process.',
+   fair:'Students use phones to reach family and manage logistics, they admit distraction is real, and they want rules that fit those facts.',straw:'Students just want to scroll all day and hate any rules.',cari:'Kids are addicted and cannot be trusted with anything.'},
+  {name:'Teacher group',sign:'PROTECT INSTRUCTION TIME',open:'I teach 30 students. When phones are out, I am competing with every notification in the world. I am not against phones. I am against losing the room.',
+   ask:'I would support emergency access. What I cannot support is a rule that depends on me policing 30 pockets.',
+   restate:'That is it exactly. Our worry is attention and enforcement, not control for its own sake.',
+   argue:'Easy to say when you are not the one standing at the board.',dismiss:'I have a class to get back to. But I wish someone would listen.',
+   fair:'Teachers worry that phones undermine attention and that rules they cannot enforce create conflict, and they would accept emergency access.',straw:'Teachers want power over students.',cari:'Teachers hate technology and want to go back to chalkboards.'}]},
+ {id:'buses',title:'Buses or roads?',place:'riders and drivers',sides:[
+  {name:'Transit riders',sign:'KEEP OUR BUS ROUTES',open:'I do not own a car. When they cut my route I lost a 20-minute commute and gained a 90-minute one. I am not against fixing potholes. I just cannot get to work without the bus.',
+   ask:'Fund both, even if it is slower. Or tell us honestly which routes are safe and for how long.',restate:'Yes. It is about getting to work and school, not about being anti-road.',
+   argue:'Easy for you to say, you have a car.',dismiss:'Of course. Nobody ever asks the people on the bus.',
+   fair:'Riders depend on routes to reach work, are not against road repair, and want honest tradeoffs.',straw:'Riders want free rides and do not care about roads.',cari:'Transit people hate cars and want everyone on buses.'},
+  {name:'Commuters',sign:'FIX THE ROADS FIRST',open:'I drive 40 miles a day. A pothole just cost me 600 dollars. I am not against buses. But we pay for roads every day and they are falling apart.',
+   ask:'A real plan with dates. Not just promises. If routes are protected and roads still get fixed, I can live with that.',restate:'Thank you. I do not want to hurt anyone. I want something I pay for to work.',
+   argue:'You have not paid a repair bill like this.',dismiss:'Fine. See you at the next pothole.',
+   fair:'Commuters face real repair costs, are not against transit, and want a funded plan with a timeline.',straw:'Drivers do not care about people without cars.',cari:'Drivers want to destroy public transit.'}]},
+ {id:'start',title:'School start time',place:'parents and coaches',sides:[
+  {name:'Parents and students',sign:'LATER START, BETTER SLEEP',open:'Teenagers are biologically wired to sleep later. My daughter leaves at 6:40 and is exhausted by first period. I know it is hard on schedules. I am asking us to look at the sleep research.',
+   ask:'A pilot year with real data. If grades and attendance do not improve, we revisit.',restate:'That is the core of it, health and learning first, and willingness to test it.',
+   argue:'Sports should not decide how kids learn.',dismiss:'Another adult who will not listen.',
+   fair:'Supporters cite teen sleep needs and want a data-driven pilot.',straw:'They just want to sleep in.',cari:'Parents want schools to cater to laziness.'},
+  {name:'Coaches and working parents',sign:'DO NOT BREAK THE SCHEDULE',open:'A later bell means games end after dark, kids get home at 8, and my shift starts before school lets out. I am not against sleep. I need the schedule to still work for working families.',
+   ask:'Make sure transportation and after-school care are funded before changing the bell. That is the missing piece.',restate:'Exactly. It is a logistics problem for families like mine, not opposition to health.',
+   argue:'Not everyone has flexible hours.',dismiss:'Of course. Nobody checks with the people working.',
+   fair:'Opponents worry about transportation, after-school care, and work schedules, and want a funded plan.',straw:'They do not care about student health.',cari:'Coaches only care about winning games.'}]},
+ {id:'lot',title:'Park or apartments?',place:'neighbors and renters',sides:[
+  {name:'Neighbors',sign:'KEEP THE GREEN SPACE',open:'This lot is the only place kids play for six blocks. I am not against housing. I am against losing the one park we have.',
+   ask:'Ask where else housing could go and make a real commitment to a new park nearby.',restate:'Yes, we are not against neighbors, we are for keeping a shared space.',
+   argue:'You do not live here.',dismiss:'Typical.',fair:'Neighbors value the only nearby play space and do not oppose housing in general.',straw:'They just do not want new people.',cari:'Homeowners want to keep everyone else out.'},
+  {name:'Renters',sign:'WE NEED HOMES',open:'My rent went up 30 percent in two years. I am not against parks. I am against being priced out of the city I work in.',
+   ask:'A deal that includes some affordable units and keeps part of the lot as green space.',restate:'Thank you. We want to stay here, not take anyone\'s park.',
+   argue:'Easy to say when you own your home.',dismiss:'Of course, nobody asks us.',fair:'Renters face rising costs and want more affordable housing, with room for some green space.',straw:'Renters do not value neighborhoods.',cari:'Developers and renters want to pave over everything.'}]}];
+function okProtEl(){let e=$('#okprot');if(!e){e=document.createElement('div');e.id='okprot';e.style.cssText='position:fixed;inset:0;background:rgba(3,5,12,.78);z-index:40;display:none;align-items:center;justify-content:center;padding:16px';e.innerHTML='<div id="okpc" style="background:#0d1530;border:1px solid #2a3a6a;border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:20px;color:#fff;font:15px/1.5 system-ui"></div>';document.body.append(e);
+  const st=document.createElement('style');st.textContent='#okprot.open{display:flex!important}#okpc button{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid #3a4f8a;background:#14204a;color:#fff;font:600 14px system-ui;cursor:pointer}#okpc button:hover{background:#1d2e66}#okpc .k{font-size:11px;letter-spacing:.14em;color:#8fb4e8}';document.head.append(st);}return e;}
+function okProtOpen(o,pr){const E=okProtEl(),box=E.querySelector('#okpc'),sc=pr.sc,ch=[];let talked=[false,false];E.classList.add('open');pr.busy=true;
+  function done(pts,text,final){OKR.score=Math.min(100,OKR.score+pts);const rec={t:Date.now(),id:sc.id,choices:ch,pts:pts};try{const L=JSON.parse(localStorage.getItem('okprot')||'[]');L.push(rec);localStorage.setItem('okprot',JSON.stringify(L));}catch(e){}
+    try{const u=localStorage.getItem('oksheet_url')||new URLSearchParams(location.search).get('sheet');if(u)fetch(u,{method:'POST',mode:'no-cors',body:JSON.stringify({type:'protest',scenario:sc.id,choices:ch,pts:pts,t:rec.t})});}catch(e){}
+    box.innerHTML='<div class="k">DEMONSTRATION: '+sc.title.toUpperCase()+'</div><p>'+text+'</p><button id="okpx">Walk on</button>';box.querySelector('#okpx').onclick=()=>{E.classList.remove('open');pr.busy=false;pr.done=true;};}
+  function menu(){box.innerHTML='<div class="k">DEMONSTRATION: '+sc.title.toUpperCase()+'</div><p>Two groups of '+sc.place+' are on opposite sides of the street. Nobody is breaking the law. Who do you talk to first?</p>'+sc.sides.map((s,i)=>'<button data-i="'+i+'">'+(talked[i]?'✓ ':'')+s.name+': "'+s.sign+'"</button>').join('')+(talked[0]&&talked[1]?'<button data-f="1">I have heard both. Summarize the other side fairly.</button>':'')+'<button data-x="1">Leave</button>';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.x){E.classList.remove('open');pr.busy=false;return;}if(b.dataset.f){final();return;}talk(+b.dataset.i);});}
+  function talk(i){const s=sc.sides[i];box.innerHTML='<div class="k">'+s.name.toUpperCase()+'</div><p>"'+s.open+'"</p><button data-r="ask">Ask: what would a fair compromise look like?</button><button data-r="restate">Say: "So what I hear is that you care about…" and repeat their reason back</button><button data-r="argue">Argue: tell them they are wrong</button><button data-r="dismiss">Tell them to move along</button>';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=b.dataset.r,pts={ask:3,restate:4,argue:-2,dismiss:-4}[r];ch.push(i+':'+r);talked[i]=true;box.innerHTML='<div class="k">'+s.name.toUpperCase()+'</div><p>"'+s[r]+'"</p><p class="k">'+(pts>0?'+':'')+pts+' civic points for how you engaged</p><button id="okb">Back</button>';OKR.score=Math.max(0,Math.min(100,OKR.score+pts));box.querySelector('#okb').onclick=menu;});}
+  function final(){const j=Math.random()<.5?1:0,s=sc.sides[j],opts=[['fair',s.fair],['straw',s.straw],['cari',s.cari]].sort(()=>Math.random()-.5);box.innerHTML='<div class="k">CHECK YOUR UNDERSTANDING</div><p>Which statement would the '+s.name.toLowerCase()+' say is a fair description of their view?</p>'+opts.map(q=>'<button data-k="'+q[0]+'">'+q[1]+'</button>').join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=b.dataset.k==='fair';ch.push('final:'+b.dataset.k);done(ok?10:-3,ok?'Yes. That is a fair restatement. Both groups would nod at it. Disagreeing well starts with describing the other side the way they would.':'Not quite. That version is the one their opponents tell about them. Try describing the view in words its supporters would accept.');});}
+  menu();}
+function okProtTick(o,dt,t){const P=o.__prot||(o.__prot={avs:[],t:25,sc:null,done:false,busy:false,grp:null,idx:0});if(o.inside||P.busy)return;const p=o.slot.position;
+  if(!P.sc){P.t-=dt;if(P.t<=0&&!document.querySelector('#modal.open')){P.t=120;const sc=OKPROT[P.idx++%OKPROT.length],R=rng(Math.floor(performance.now()));const ang=(o.car.in?o.car.h:OKL.yaw+Math.PI)+(R()-.5)*1.2,d=o.car.in?85:55;const sn=okSnap(p.x+Math.sin(ang)*d,p.z+Math.cos(ang)*d,['footway','pedestrian','tertiary','secondary','residential']);
+    if(sn){P.sc=sc;P.pos=[sn.x,sn.z];P.done=false;P.grp=new THREE.Group();P.grp.position.set(sn.x,0,sn.z);o.scene.add(P.grp);P.avs=[];
+      for(let i=0;i<8;i++){const av=pedestrian(R);av.userData.walk=false;const side=i<4?0:1;av.position.set((side?5:-5)+(R()-.5)*3,.2,(i%4)*1.6-2.4);av.rotation.y=side?-Math.PI/2:Math.PI/2;av.userData.down=0;P.grp.add(av);P.avs.push(av);av.position.x+=sn.x;av.position.z+=sn.z;P.grp.remove(av);o.scene.add(av);}
+      sc.sides.forEach((s,k)=>{const lb=makeLabel(s.sign,{sw:4.2,fs:48});lb.position.set(sn.x+(k?5:-5),3.3,sn.z);o.scene.add(lb);P.avs.push(lb);lb.userData.down=0;lb.userData.sign=1;});
+      const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,160,12,1,true),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.35,depthWrite:false}));beam.position.set(sn.x,80,sn.z);o.scene.add(beam);P.beam=beam;
+      okToastShow('A demonstration has started nearby: '+sc.title+'. Find the gold beam.');}}
+    return;}
+  P.beam&&(P.beam.material.opacity=.25+Math.sin(t*3)*.1);const dd=Math.hypot(P.pos[0]-p.x,P.pos[1]-p.z);let pr=$('#okprotp');if(!pr){pr=document.createElement('div');pr.id='okprotp';pr.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar,48px) + 120px);background:rgba(12,16,34,.92);border:1px solid #ffd166;border-radius:12px;padding:8px 16px;z-index:9;font-weight:700;display:none;color:#fff';pr.textContent='Press T to talk to the demonstrators';document.body.append(pr);}
+  pr.style.display=(!P.done&&dd<9&&!o.car.in)?'block':'none';P.near=!P.done&&dd<9&&!o.car.in;
+  if(P.done&&dd>140||dd>420){o.scene.remove(P.beam);P.avs.forEach(a=>{o.scene.remove(a);});P.sc=null;P.avs=[];P.grp&&o.scene.remove(P.grp);P.t=90;pr.style.display='none';}}
+document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&cur&&cur.__prot&&cur.__prot.near&&!cur.__prot.busy&&screen==='okc'&&!document.querySelector('#modal.open')){e.preventDefault();okProtOpen(cur,cur.__prot);}});
+window.__protestLog=()=>{try{return JSON.parse(localStorage.getItem('okprot')||'[]');}catch(e){return[];}};
+function okXWrap(o){const u=o.update;o.update=function(t,dt){u.call(this,t,dt);try{okRulesTick(this,dt,t);okProtTick(this,dt,t);okCamFix(this);}catch(e){if(!window.__xerr){window.__xerr=1;console.warn('okx',e);}}};}
+/* ===== settings panel ===== */
+function okSettings(){let E=$('#okset');if(!E){E=document.createElement('div');E.id='okset';E.style.cssText='position:fixed;inset:0;background:rgba(3,5,12,.8);z-index:45;display:none;align-items:center;justify-content:center;padding:16px';E.innerHTML='<div id="oksc" style="background:#0d1530;border:1px solid #2a3a6a;border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px;color:#fff;font:14px/1.5 system-ui"></div>';document.body.append(E);E.addEventListener('click',ev=>{if(ev.target===E)E.style.display='none';});}
+  const box=E.querySelector('#oksc');function row(label,btn,fn){return '<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span>'+label+'</span><button data-a="'+fn+'" style="padding:7px 12px;border-radius:9px;border:1px solid #3a4f8a;background:#14204a;color:#fff;font:600 13px system-ui;cursor:pointer;min-width:150px">'+btn+'</button></div>';}
+  function draw(){box.innerHTML='<div style="display:flex;justify-content:space-between"><b style="font-size:18px">Settings</b><button data-a="close" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div><div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:8px">GRAPHICS</div>'+
+    row('Quality',$('#b-perf').textContent,'perf')+row('Traffic',$('#b-traf').textContent.replace('Traffic: ',''),'traf')+row('Time of day','Cycle (N)','tod')+row('Camera',OKR.autocam?'Auto angle: on':'Auto angle: off','cam')+
+    '<div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:12px">DRIVING CONTROLS</div><div style="margin:6px 0;color:#cfe0ff">W / S gas and brake · A / D steer · Shift boost<br>F get in or out of the car · Z left signal · C right signal · H hazard lights · Space horn<br>E interact · T talk to demonstrators · G map · N time of day · P photo mode</div>'+
+    '<div style="color:#8fb4e8;font-size:11px;letter-spacing:.14em;margin-top:12px">RULES</div><div style="margin:6px 0;color:#cfe0ff">Speeding, no signal, and hitting cars cost civic points and fines. Hitting a pedestrian is severe. Below 45 points your license is suspended for a minute.</div>'+row('Reset driving score','Reset','reset');
+    box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){E.style.display='none';return;}if(a==='perf')$('#b-perf').click();if(a==='traf')$('#b-traf').click();if(a==='tod')okTodCycle();if(a==='cam'){OKR.autocam=!OKR.autocam;try{localStorage.setItem('okautocam',OKR.autocam?'1':'0');}catch(e){}}if(a==='reset'){OKR.score=100;OKR.fines=0;OKR.lock=0;}draw();});}
+  draw();E.style.display='flex';}
+window.__settings=okSettings;
 /* ============ BOOT ============ */
 if(typeof THREE!=='undefined'){
   resize();toTitle();renderPips();requestAnimationFrame(frame);
