@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Across the Aisle · Drive OKC</title>
+<style>
+:root{--navy:#070B18;--amber:#f4b942;--blue:#6C93FF;--red:#FF6A5C;--ink:#e9eefc}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+canvas{display:block;position:fixed;inset:0}
+.panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(80% 80% at 50% 40%,#101a38,#05070f);z-index:20;padding:20px}
+.card{max-width:520px;width:100%;background:rgba(18,26,52,.8);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:26px;backdrop-filter:blur(12px)}
+.card h1{margin:0 0 6px;font-size:1.7rem;letter-spacing:-.01em}.card h1 span{color:var(--amber)}
+.card p{margin:8px 0;color:#c4cde6}.card ol{margin:8px 0 14px 18px;padding:0;color:#c4cde6}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0b1226;color:#fff;font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font:700 .95rem system-ui;background:var(--amber);color:#2b1700;margin-top:10px}
+.ghost{background:transparent;color:#aab6d8;border:1px solid rgba(255,255,255,.2);padding:6px 12px;font-weight:600;font-size:.78rem}
+#load{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,7,15,.55);backdrop-filter:blur(3px);pointer-events:none}
+#load i{width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:var(--amber);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.hud{position:fixed;z-index:10;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#top{left:14px;top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(7,11,24,.66);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:.8rem;backdrop-filter:blur(8px)}
+#speed{right:18px;bottom:44px;font:800 3rem/1 system-ui;letter-spacing:-.02em}#speed small{font-size:.9rem;font-weight:600;opacity:.8}
+#help{left:14px;bottom:36px;font-size:.78rem;opacity:.85;max-width:60vw}
+#attr{left:14px;bottom:10px;font-size:.7rem;opacity:.75}
+#err{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:30;background:#7b1e17;border-radius:10px;padding:10px 14px;display:none;max-width:80vw}
+body.clean .hud{display:none}
+a{color:var(--amber)}
+</style></head><body>
+<div id="gate" class="panel"><div class="card">
+<h1>Drive <span>Oklahoma City</span></h1>
+<p>Real photogrammetry of downtown OKC, streamed from Google Earth. It needs a Google Maps Platform API key with <b>Map Tiles API</b> turned on.</p>
+<ol><li>Create a key at console.cloud.google.com</li><li>Restrict it to this website and Map Tiles API</li><li>Paste it below. It stays in this browser only.</li></ol>
+<input id="key" placeholder="Paste API key" autocomplete="off" spellcheck="false"><button id="go">Start driving</button>
+<p style="font-size:.78rem;opacity:.7">Map imagery © Google. Add <code>?mock=1</code> to the address to test the driving without tiles.</p>
+</div></div>
+<div id="load"><i></i><div id="loadtxt">Loading…</div></div>
+<div id="err"></div>
+<div class="hud" id="top"><span class="pill" id="spot">Devon Tower</span><span class="pill">1 Devon · 2 Bricktown · 3 Capitol · 4 Skydance · 5 Scissortail</span><a class="pill" href="./">Back to the game</a><button class="ghost" id="clear" title="Forget the saved key">Reset key</button></div>
+<div class="hud" id="speed"><span id="spd">0</span> <small>mph</small></div>
+<div class="hud" id="help">W/S gas and reverse · A/D steer · Space brake · Shift boost · H hide HUD</div>
+<div class="hud" id="attr">Google</div>
+<script src="photoreal.js"></script></body></html>
