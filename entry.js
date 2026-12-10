@@ -116,9 +116,9 @@ function setupTiles(){
   cutUref=cutU; window.__cutU=cutU; const patchMat=m=>{ if(m.__cut)return; m.__cut=true; m.toneMapped=false; const prev=m.onBeforeCompile; const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';
     m.onBeforeCompile=(sh,r)=>{ if(prev)prev.call(m,sh,r); const MR=/void\s+main\s*\(\s*\)\s*\{/; if(!MR.test(sh.vertexShader)||!MR.test(sh.fragmentShader)||sh.fragmentShader.indexOf('#include <map_fragment>')<0||sh.vertexShader.indexOf('#include <project_vertex>')<0)return; Object.assign(sh.uniforms,cutU);
       sh.vertexShader=sh.vertexShader.replace(MR,'varying vec3 vWPc; attribute float aFl; varying float vFl; attribute float aBd; varying float vB;\nvoid main() { vFl=aFl; vB=aBd;').replace('#include <project_vertex>','#include <project_vertex>\n vWPc=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader=sh.fragmentShader.replace(MR,'varying vec3 vWPc; varying float vFl; varying float vB; uniform vec4 uBox; uniform vec4 uSeg[24]; uniform vec2 uSegY[24]; uniform float uHW[24]; uniform int uN; uniform vec2 uPXZ; uniform float uPY; uniform float uFac;\nvoid main() {\n float bandY=-1e5; float rdMin=1e5; for(int i=0;i<24;i++){ if(i>=uN)break; vec4 sg=uSeg[i]; vec2 d=sg.zw-sg.xy; float L=dot(d,d)+1e-4; vec2 pp=vWPc.xz-sg.xy; float t=clamp(dot(pp,d)/L,0.0,1.0); float dist=length(pp-d*t); float ry=mix(uSegY[i].x,uSegY[i].y,t); rdMin=min(rdMin,dist-uHW[i]+2.0); if(dist<uHW[i]){ if(vWPc.y>ry+0.85&&vWPc.y<ry+4.3) discard; } if(dist<uHW[i]+22.0) bandY=ry; }\n')
+      sh.fragmentShader=sh.fragmentShader.replace(MR,'varying vec3 vWPc; varying float vFl; varying float vB; uniform vec4 uBox; uniform vec4 uSeg[24]; uniform vec2 uSegY[24]; uniform float uHW[24]; uniform int uN; uniform vec2 uPXZ; uniform float uPY; uniform float uFac;\nvoid main() {\n float bandY=-1e5; float rdMin=1e5; for(int i=0;i<24;i++){ if(i>=uN)break; vec4 sg=uSeg[i]; vec2 d=sg.zw-sg.xy; float L=dot(d,d)+1e-4; vec2 pp=vWPc.xz-sg.xy; float t=clamp(dot(pp,d)/L,0.0,1.0); float dist=length(pp-d*t); float ry=mix(uSegY[i].x,uSegY[i].y,t); rdMin=min(rdMin,dist-uHW[i]+2.0); if(dist<uHW[i]){ if(vWPc.y>ry+0.85&&vWPc.y<ry+4.3) discard; if(dist<uHW[i]-2.1&&vWPc.y<ry+0.6&&vWPc.y>ry-4.0) discard; } if(dist<uHW[i]+22.0) bandY=ry; }\n')
         .replace('#include <map_fragment>','#include <map_fragment>\n if(vB>0.5&&vWPc.x>uBox.x&&vWPc.x<uBox.z&&vWPc.z>uBox.y&&vWPc.z<uBox.w) discard;\n { float lq=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)); if(vB<0.5&&rdMin>2.5&&lq>0.55&&diffuseColor.b>=diffuseColor.r-0.01&&diffuseColor.b>=diffuseColor.g-0.02){ float rip=.5+.5*sin(vWPc.x*.9+vWPc.z*.6); diffuseColor.rgb=mix(vec3(.50,.48,.45),vec3(.56,.54,.50),rip*.5); } }\n if(vFl>0.02){ float fl=smoothstep(.3,.7,vFl); float hh=fract(sin(dot(floor(vWPc.xz*0.8),vec2(12.9898,78.233)))*43758.5453); vec3 asph=vec3(.30,.31,.33)+hh*.035; vec3 conc=vec3(.47,.45,.41)+hh*.04; diffuseColor.rgb=mix(diffuseColor.rgb,mix(conc,asph,step(rdMin,2.5)),fl); }\n if(vB<0.5&&rdMin>5.0&&abs(vWPc.x-uPXZ.x)+abs(vWPc.z-uPXZ.y)<240.){ vec3 c0=diffuseColor.rgb; float l0=dot(c0,vec3(.2126,.7152,.0722)); float h2=fract(sin(dot(floor(vWPc.xz*0.6),vec2(12.9898,78.233)))*43758.5453); vec3 tg; if(l0<.2) tg=vec3(.29,.30,.32); else if(c0.g>c0.r*1.03&&c0.g>c0.b*1.04) tg=vec3(.33,.45,.20)*(.92+.16*h2); else if(c0.r>c0.g*1.12&&c0.r>c0.b*1.3) tg=vec3(.60,.33,.21)*(.92+.14*h2); else tg=vec3(.52,.50,.47)*(.93+.12*h2); diffuseColor.rgb=mix(c0,tg,.88); }\n if(vB<0.5&&uFac>0.5&&abs(vWPc.x-uPXZ.x)+abs(vWPc.z-uPXZ.y)<900.&&vWPc.y>uPY+8.0+0.02*(abs(vWPc.x-uPXZ.x)+abs(vWPc.z-uPXZ.y))) discard;\n if(vB<0.5&&uFac>0.5&&abs(vWPc.x)<1600.&&abs(vWPc.z)<1700.){ vec3 fn=normalize(cross(dFdx(vWPc),dFdy(vWPc))); if(abs(fn.y)<0.72&&!(bandY>-1e4&&vWPc.y<bandY+0.5)) discard; }\n if(bandY>-1e4&&vWPc.y>bandY+1.5&&vWPc.y<bandY+40.0){ vec3 cc=diffuseColor.rgb; if(cc.g>cc.r*1.05&&cc.g>cc.b*1.08&&(cc.g-min(cc.r,cc.b))>0.02) discard; }\n { float lu=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)); vec3 c=mix(vec3(lu),diffuseColor.rgb,1.13); c=(c-.17)*1.07+.17; float ao=.80+.20*smoothstep(0.,7.,vWPc.y-uPY); float nearP=step(abs(vWPc.x-uPXZ.x)+abs(vWPc.z-uPXZ.y),450.); diffuseColor.rgb=c*mix(1.0,ao,nearP); }'); };
-    m.customProgramCacheKey=()=>pk()+'cut18'; m.needsUpdate=true; };
+    m.customProgramCacheKey=()=>pk()+'cut19'; m.needsUpdate=true; };
   tiles.addEventListener('load-model',({scene:s})=>{ try{ flattenTile(s); }catch(e){ console.warn('flatten',e); } s.traverse(o=>{ if(o.material){ patchMat(o.material); if(o.material.map){o.material.map.anisotropy=8;}  } }); });
   tiles.addEventListener('load-error',e=>{ console.warn('tile error',e); const msg=String((e.error&&e.error.message)||e.error||''); if(/40[13]/.test(msg)) err('Google refused the key (403). Check that Map Tiles API is enabled and the website restriction matches this address.'); });
   scene.add(tiles.group);
@@ -193,7 +193,7 @@ function roadTex(w,c,ow){ const key=w+c+ow; let t=rtexCache.get(key); if(t)retur
   t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; rtexCache.set(key,t); return t; }
 const fillMat=new THREE.MeshStandardMaterial({color:0x2d2f33,roughness:.96,metalness:0,side:THREE.DoubleSide,colorWrite:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:5,polygonOffsetUnits:5});
 const deckMat=new THREE.MeshStandardMaterial({color:0x4b4d51,roughness:.95,metalness:0,side:THREE.DoubleSide});
-function roadMat(w,c,ow){ return fillMat; }
+function roadMat(w,c,ow,br){ const k=w+c+ow+(br?'B':''); let m=rmatCache.get(k); if(!m){ const o=-(2+w*0.35); m=new THREE.MeshBasicMaterial({map:roadTex(w,c,ow),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:o,polygonOffsetUnits:o}); m.toneMapped=false; rmatCache.set(k,m); } return m; }
 const hcache=new Map(); const hk=(x,z)=>Math.round(x/5)+','+Math.round(z/5);
 function refY(x,z){ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const v=hcache.get(hk(x+i*5,z+j*5)); if(v!==undefined)return v;} return S.gy; }
 function knownY(x,z){ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){ if(hcache.get(hk(x+i*5,z+j*5))!==undefined)return true; } return false; }
@@ -203,16 +203,16 @@ function queueChunks(){ if(!roadsReady||!S.ready)return; const cx=Math.floor(S.p
   const want=[]; for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const k=(cx+i)+','+(cz+j); if(done.has(k)||!grid.has(k))continue; want.push([i*i+j*j,k]);}
   want.sort((a,b)=>a[0]-b[0]); for(const [,k] of want.slice(0,6)){ if(jobs.some(j=>j.k===k))continue; jobs.push({k,segs:[...grid.get(k)].filter(sg=>!sg.built),si:0,out:[]}); } }
 function buildJob(j){ const groups=new Map();
-  for(const o of j.out){ const {w,c,ow,pts,br}=o; const key=w+c+ow+(br?'B':''); let G=groups.get(key); if(!G){G={P:[],U:[],I:[],w,c,ow,br};groups.set(key,G);} const {P,U,I}=G;
+  for(const o of j.out){ const {w,c,ow,pts,br,sg:osg}=o; osg.meshed=true; const key=w+c+ow+(br?'B':''); let G=groups.get(key); if(!G){G={P:[],U:[],I:[],w,c,ow,br};groups.set(key,G);} const {P,U,I}=G;
     const SW=swOf(c), W=w+2*SW, sf=SW/W, base=P.length/3; let dist=0;
     for(let i=0;i<pts.length;i++){ const p=pts[i]; if(i)dist+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);
       const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)]; let dx=b.x-a.x,dz=b.z-a.z; const L=Math.hypot(dx,dz)||1; dx/=L;dz/=L; const nx=-dz,nz=dx;
       const near=nearJunction(p.x,p.z,12)||c==='mw'||c==='mo'; const sw=near&&!(c==='mw'||c==='mo')?0:SW; const hs=near?0:.14;
-      const offs=[-(w/2+sw),-(w/2),-(w/2),w/2,w/2,w/2+sw], dys=[hs-.35,hs-.35,-.35,-.35,hs-.35,hs-.35], us=near&&!(c==='mw'||c==='mo')?[sf,sf,sf,1-sf,1-sf,1-sf]:[0,sf,sf,1-sf,1-sf,1];
+      const offs=[-(w/2+sw),-(w/2),-(w/2),w/2,w/2,w/2+sw], dys=[hs+.05,hs+.05,.05,.05,hs+.05,hs+.05], us=near&&!(c==='mw'||c==='mo')?[sf,sf,sf,1-sf,1-sf,1-sf]:[0,sf,sf,1-sf,1-sf,1];
       for(let k=0;k<6;k++){ P.push(p.x+nx*offs[k],p.y+dys[k],p.z+nz*offs[k]); U.push(us[k],dist/12); }
       if(i){ const q=base+(i-1)*6, r=base+i*6; for(let k=0;k<5;k++){ I.push(q+k,q+k+1,r+k,q+k+1,r+k+1,r+k); } } } }
   groups.forEach(G=>{ if(!G.P.length)return; const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(G.P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(G.U,2)); g.setIndex(G.I); g.computeVertexNormals(); g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,G.br?deckMat:roadMat(G.w,G.c,G.ow)); if(G.br)m.userData.br=true; roadGroup.add(m); roadMeshes.push(m); }); }
+    const m=new THREE.Mesh(g,roadMat(G.w,G.c,G.ow,G.br)); if(G.br)m.userData.br=true; roadGroup.add(m); roadMeshes.push(m); }); }
 function pumpRoads(){ const t0=performance.now(); while(performance.now()-t0<3){ if(!jobBusy){ jobBusy=jobs.shift(); if(!jobBusy)return; }
     const j=jobBusy; if(j.si>=j.segs.length){ buildJob(j); done.add(j.k); jobBusy=null; continue; }
     const sg=j.segs[j.si++]; if(sg.built)continue; sg.built=true;
@@ -220,7 +220,7 @@ function pumpRoads(){ const t0=performance.now(); while(performance.now()-t0<3){
     for(let i=0;i<=n;i++){ const x=sg[0]+(sg[2]-sg[0])*i/n, z=sg[1]+(sg[3]-sg[1])*i/n; pts.push({x,z,y:0}); }
     const isBr=!!ROADS[sg[5]].br; if(isBr){ const r0=ROADS[sg[5]]; const q=r0.p; if(!r0.__ye){ r0.__ye=[sampleY(q[0],q[1],false),sampleY(q[q.length-2],q[q.length-1],false)]; } const dx=q[q.length-2]-q[0], dz=q[q.length-1]-q[1], LL=dx*dx+dz*dz+1e-6; for(const p of pts){ let t=((p.x-q[0])*dx+(p.z-q[1])*dz)/LL; t=Math.max(0,Math.min(1,t)); p.y=r0.__ye[0]+(r0.__ye[1]-r0.__ye[0])*t+.3; } } else for(const p of pts){ p.y=sampleY(p.x,p.z,false); }
     let ys=pts.map(p=>p.y); for(let i=0;i<pts.length;i++){ const w=ys.slice(Math.max(0,i-2),i+3).sort((a,b)=>a-b); pts[i].y=w[w.length>>1]; } for(let pass=0;pass<2;pass++){ ys=pts.map(p=>p.y); for(let i=0;i<pts.length;i++){ let t=0,c=0; for(let k=Math.max(0,i-2);k<=Math.min(pts.length-1,i+2);k++){t+=ys[k];c++;} pts[i].y=t/c; } } if(!isBr)for(let i=0;i<pts.length;i++)hcache.set(hk(pts[i].x,pts[i].z),pts[i].y);
-    sg.ya=pts[0].y; sg.yb=pts[pts.length-1].y; const rd=ROADS[sg[5]]; const w=Math.max(6,rd.w||8); j.out.push({w,c:sg[4],ow:rd.ow,pts,br:isBr});
+    sg.ya=pts[0].y; sg.yb=pts[pts.length-1].y; const rd=ROADS[sg[5]]; const w=Math.max(6,rd.w||8); j.out.push({w,c:sg[4],ow:rd.ow,pts,br:isBr,sg});
     addTrees(sg,pts,w,rd); addSpeedSign(sg,pts,w,rd); } }
 function roadGround(x,y,z){ if(!roadMeshes.length)return null; ray.set(new THREE.Vector3(x,y,z),DOWN); ray.far=8; const h=ray.intersectObjects(roadMeshes,false); return h.length?h[0]:null; }
 
@@ -228,7 +228,7 @@ function roadGround(x,y,z){ if(!roadMeshes.length)return null; ray.set(new THREE
 let cutT=0;
 function updateCut(dt){ if(!cutUref||!roadsReady)return; cutT-=dt; if(cutT>0)return; cutT=.35;
   const cx=Math.floor(S.pos.x/CELL), cz=Math.floor(S.pos.z/CELL), set=new Set(), arr=[];
-  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const a=grid.get((cx+i)+','+(cz+j)); if(!a)continue; for(const sg of a){ if(set.has(sg))continue; set.add(sg); if(ROADS[sg[5]].br||sg.ya===undefined)continue;
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const a=grid.get((cx+i)+','+(cz+j)); if(!a)continue; for(const sg of a){ if(set.has(sg))continue; set.add(sg); if(ROADS[sg[5]].br||sg.ya===undefined||!sg.meshed)continue;
     const mx=(sg[0]+sg[2])/2,mz=(sg[1]+sg[3])/2; arr.push([ (mx-S.pos.x)**2+(mz-S.pos.z)**2, sg ]); } }
   arr.sort((a,b)=>a[0]-b[0]); const n=Math.min(24,arr.length);
   for(let i=0;i<n;i++){ const sg=arr[i][1], w=Math.max(6,ROADS[sg[5]].w||8); cutUref.uSeg.value[i].set(sg[0],sg[1],sg[2],sg[3]); cutUref.uHW.value[i]=w/2+2.0; cutUref.uSegY.value[i].set(sg.ya,sg.yb); }
@@ -342,7 +342,7 @@ function aiStep(dt){ if(!S.ready||!roadsReady||!aiProtos.length)return; const T=
     a.s+=a.v*dt; let guard=0; while(a.s>=a.e.len&&guard++<3){ a.s-=a.e.len; if(!a.next){ aiDespawn(a); break; } a.e=a.next; a.next=pickNext(a.e); a.cleared=null; if(a.e.br){ aiDespawn(a); break; } }
     if(!AIS.includes(a))continue; const E=a.e, r=rightOf(E.dx,E.dz), lane=E.ow?0:Math.max(1.7,E.w*.22); const tx=E.x0+E.dx*a.s+r[0]*lane, tz=E.z0+E.dz*a.s+r[1]*lane; const k=Math.min(1,dt*7); a.x+=(tx-a.x)*k; a.z+=(tz-a.z)*k;
     let dy=Math.atan2(E.dx,E.dz)-a.yaw; dy=((dy+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; a.yaw+=dy*Math.min(1,dt*6);
-    if((aiFrame+ai)%3===0){ const g=roadGround(a.x,a.y+2.5,a.z); a.ty=g?g.point.y+.35:refY(a.x,a.z)+.1; } if(a.ty!==undefined)a.y+=(a.ty-a.y)*Math.min(1,dt*10);
+    if((aiFrame+ai)%3===0){ const g=roadGround(a.x,a.y+2.5,a.z); a.ty=g?g.point.y+.02:refY(a.x,a.z)+.1; } if(a.ty!==undefined)a.y+=(a.ty-a.y)*Math.min(1,dt*10);
     const dpx=a.x-S.pos.x, dpz=a.z-S.pos.z, dp=Math.hypot(dpx,dpz); if(dp<2.9&&dp>.01){ const push=(2.9-dp); S.pos.x-=dpx/dp*push*.6; S.pos.z-=dpz/dp*push*.6; S.v*=.7; a.v*=.7; }
     if(dp>340){ aiDespawn(a); continue; }
     a.obj.position.set(a.x,a.y,a.z); a.obj.rotation.y=a.yaw; } }
@@ -471,7 +471,7 @@ function step(dt){ if(!S.ready)return;
     const rg=roadGround(S.pos.x,S.gy+2.5,S.pos.z); let g=rg;
     if(!g){ g=groundAt(S.pos.x,S.gy+1.4,S.pos.z,6); if(!g)g=groundAt(S.pos.x,S.gy+7,S.pos.z,30); }
     if(g&&!rg&&g.face){ const n0=g.face.normal.clone().transformDirection(g.object.matrixWorld); if(n0.y<0.72)g=null; }
-    if(g){ let ny=g.point.y+0.02+(rg&&!(rg.object&&rg.object.userData&&rg.object.userData.br)?0.35:0); const dyMax=14*0.03; ny=Math.max(S.gy-0.9,Math.min(S.gy+(rg?Math.max(dyMax,0.6):0.2),ny)); S.gy=THREE.MathUtils.lerp(S.gy,ny,.4); if(g.face){const n=g.face.normal.clone().transformDirection(g.object.matrixWorld); if(n.y>.8)S.up.lerp(n.normalize(),.1).normalize(); else S.up.lerp(new THREE.Vector3(0,1,0),.1).normalize();} }
+    if(g){ let ny=g.point.y+0.02+0; const dyMax=14*0.03; ny=Math.max(S.gy-0.9,Math.min(S.gy+(rg?Math.max(dyMax,0.6):0.2),ny)); S.gy=THREE.MathUtils.lerp(S.gy,ny,.4); if(g.face){const n=g.face.normal.clone().transformDirection(g.object.matrixWorld); if(n.y>.8)S.up.lerp(n.normalize(),.1).normalize(); else S.up.lerp(new THREE.Vector3(0,1,0),.1).normalize();} }
     else { S.gy-=12*0.03; const lg=lowestGround(S.pos.x,S.pos.z); if(lg&&S.gy<lg.point.y)S.gy=lg.point.y; } }
   queueChunks(); pumpRoads(); updateCut(dt); propsStep(dt); aiStep(dt); bldStep(dt);
   S.pos.y=S.gy;
