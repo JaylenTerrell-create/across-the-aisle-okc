@@ -150,7 +150,7 @@ body[data-screen="okc"] #dock{left:max(16px,env(safe-area-inset-left,0px));right
 <script>
 (async function(){
 'use strict';
-const DCM=new URLSearchParams(location.search).get('city')==='dc';
+const DCM=!(()=>{const q=new URLSearchParams(location.search);return q.get('city')==='okc'||q.get('go')==='okc';})();
 
 /* ============ DATA ============ */
 // Survey items. Swap this list for the instrument Troy Petrie sends. Constructs keep the game wiring intact.
@@ -1616,6 +1616,28 @@ function buildOkc(){
   const dcH=(b,i,h,zn)=>{if(!DCM)return h;const r=((i*9301+49297)%233280)/233280;if(/^(cabin|roof|shed|carport|kiosk|service|hut|toilets|garage|garages|guardhouse|pavilion|gazebo|bunker|container|ruins|bridge|transformer_tower|silo|greenhouse)$/.test(b.k||'')||h<4.2||(b.a==='toilets'))return h;if(b.e){const small=h<17;
       if((zn==='hill'||zn==='north'||zn==='foggy')&&small)h=10.4+r*3.4;else if(zn==='mall')h=20+r*10;else if(zn==='fedtri')h=28+r*8;else if(zn==='downtown')h=small?11+r*5:26+r*14;else if(zn==='sw'||zn==='riverfront')h=24+r*16;else if(zn==='hill'||zn==='north')h=Math.min(h,34);}
     if(b.e)h=Math.min(h,42);return h;};
+  /* DC rowhouses: split long rectangular footprints into individual townhouses */
+  const dcRoofM=[0x5a5d63,0x6b4f42,0x4c4e52,0x7a7468,0x59483f].map(c=>M(c,{roughness:.95}));
+  const dcSlate=M(0x3f434b,{roughness:.8}),dcStone=M(0xb9b2a2,{roughness:.85}),dcDoor=[0x2f4a3a,0x6a1f1f,0x1f2f4f,0x2b2b2b].map(c=>M(c,{roughness:.6})),dcBay=[0x8a4a3a,0xb5a587,0xc9bda3,0x7e8a8a,0x9b6a4f].map(c=>M(c,{roughness:.9}));
+  const dcRow=(b,i,h,MG,mat)=>{const p=b.p;let n=p.length/2;if(n===5&&p[0]===p[8]&&p[1]===p[9])n=4;if(n!==4)return false;
+    const P=[0,1,2,3].map(k=>[p[k*2],p[k*2+1]]),e0=[P[1][0]-P[0][0],P[1][1]-P[0][1]],e1=[P[2][0]-P[1][0],P[2][1]-P[1][1]],l0=Math.hypot(e0[0],e0[1]),l1=Math.hypot(e1[0],e1[1]);
+    if(l0<2||l1<2||Math.abs(e0[0]*e1[0]+e0[1]*e1[1])/(l0*l1)>.3)return false;
+    const long0=l0>=l1,A=long0?P[0]:P[1],B=long0?P[1]:P[2],C=long0?P[2]:P[3],D=long0?P[3]:P[0],L=Math.max(l0,l1),W=Math.min(l0,l1);
+    if(L<10.5||W<5.5||W>26)return false;
+    const nu=Math.max(2,Math.min(18,Math.round(L/5.4))),hh=(k,m)=>(((i*374761393+k*668265263+m*2246822519)>>>0)%1000)/1000;
+    const dxu=(B[0]-A[0])/L,dzu=(B[1]-A[1])/L,front=hh(0,1)<.5?1:-1;let nx=(A[0]-D[0]),nz=(A[1]-D[1]);const nl=Math.hypot(nx,nz)||1;nx=front>0?nx/nl:-nx/nl;nz=front>0?nz/nl:-nz/nl;
+    const rowH=h+(hh(0,2)-.5)*1.2,pc=hh(0,3)<.5,rf=dcRoofM[Math.floor(hh(0,4)*dcRoofM.length)];
+    for(let q=0;q<nu;q++){const t0=q/nu,t1=(q+1)/nu,lp=(a,c,t)=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t];
+      const a0=lp(A,B,t0),a1=lp(A,B,t1),d1=lp(D,C,t1),d0=lp(D,C,t0),poly=[a0[0],a0[1],a1[0],a1[1],d1[0],d1[1],d0[0],d0[1]];
+      const u=hh(q,5),hq=Math.max(7.5,rowH+(u<.22?-1.3:u<.55?0:u<.82?1.2:2.6)),fk=['rh',(i*5+q*3+Math.floor(hh(q,6)*7))%7],cq=[(a0[0]+a1[0]+d1[0]+d0[0])/4,(a0[1]+a1[1]+d1[1]+d0[1])/4];
+      okExtrude(MG,poly,hq,fk,rf);
+      okSlab(MG,mat,poly,1.07,hq-.5,.5,cq);
+      if(hh(q,7)<.2)okExtrude(MG,okScaleP(poly,.9,.78,cq[0],cq[1]),2.4,['plain',0],dcSlate,hq);
+      const fa=front>0?a0:d0,fb=front>0?a1:d1,mx=(fa[0]+fb[0])/2,mz=(fa[1]+fb[1])/2,e={mx:mx,mz:mz,dx:dxu,dz:dzu,nx:nx,nz:nz,ang:Math.atan2(dzu,dxu)};
+      if(hh(q,8)<.58&&hq>8.5){const bm=dcBay[Math.floor(hh(q,9)*dcBay.length)];okOBox(MG,'dcbay'+Math.floor(hh(q,9)*5),bm,2.8,hq-4.6,1.0,e,.5,3.1,(hh(q,10)-.5)*.8);okOBox(MG,'dcbayc'+Math.floor(hh(q,9)*5),dcStone,3.2,.35,1.2,e,.55,hq-1.6,0);}
+      else{okOBox(MG,'dcdr',dcDoor[Math.floor(hh(q,11)*4)],1.2,2.3,.14,e,.07,.9,(hh(q,12)-.5)*2);}
+      okOBox(MG,'dcstoop',dcStone,2.2,.9,1.6,e,.8,0,(hh(q,13)-.5)*2.4);okOBox(MG,'dcstoop',dcStone,2.2,.45,2.4,e,1.2,0,(hh(q,13)-.5)*2.4);}
+    return true;};
   const polys=[],rm=mat.roof;let named={};
   const chaseP=okLL(35.46806,-97.51389);let chaseB=null,chd=1e9;
   OKD.b.forEach((b,i)=>{const c=okCen(b.p),d=Math.hypot(c[0]-chaseP[0],c[1]-chaseP[1]);if(d<chd&&b.k!=='yes'||(d<chd&&d<60)){}if(d<chd&&(b.k==='office'||b.k==='commercial'||b.k==='yes')){chd=d;chaseB=b;}});
@@ -1624,10 +1646,10 @@ function buildOkc(){
     if(b.n==='Oklahoma State Capitol'){polys.push({p:b.p,h:20});return;}
     const zn=DCM?dcZone(c[0],c[1]):null;let h=b.h||okEstH(b,i,core);if(DCM)h=dcH(b,i,h,zn);if(b.n==='Devon Energy Center')h=28;if(b.n==='First National Center')h=52;
     if(b.k==='greenhouse'){const pts=[];for(let k=0;k<b.p.length;k+=2)pts.push(new THREE.Vector2(b.p[k],-b.p[k+1]));const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:12,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.35,roughness:.05,metalness:.3,emissive:0x5ab0e0,emissiveIntensity:.5,side:THREE.DoubleSide}));G.add(m);return;}
-    const fk=DCM?dcFk(b,i,h,zn):okFacadeKey(h,i,b);let massed=false;try{if(!mat.corn)mat.corn=M(0xbab5a8,{roughness:.8});massed=(DCM&&(fk[0]==='rh'||h<9.5))?false:okMass(MG,mat,b,i,h,c,bb,fk,rm,R);}catch(e){massed=false;console.warn('mass',e);}if(massed||okExtrude(MG,b.p,h,fk,rm)){polys.push({p:b.p,h:h});
+    const fk=DCM?dcFk(b,i,h,zn):okFacadeKey(h,i,b);let massed=false;try{if(!mat.corn)mat.corn=M(0xbab5a8,{roughness:.8});massed=(DCM&&(fk[0]==='rh'||h<9.5))?false:okMass(MG,mat,b,i,h,c,bb,fk,rm,R);}catch(e){massed=false;console.warn('mass',e);}let rowDone=false;if(DCM&&fk[0]==='rh'&&!massed){try{rowDone=dcRow(b,i,h,MG,mat);}catch(e){rowDone=false;console.warn('dcRow',e);}}if(massed||rowDone||okExtrude(MG,b.p,h,fk,rm)){polys.push({p:b.p,h:h});
       const bw=bb[1]-bb[0],bd=bb[3]-bb[2],rectish=b.p.length<=12;
-      if(rectish&&h>8&&!massed){const pm=mat.para||(mat.para=M(0xa9a59b,{roughness:.9}));okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[2]+.25);okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[3]-.25);okBox(MG,'para',pm,.5,1.1,bd-1,bb[0]+.25,h,c[1]);okBox(MG,'para',pm,.5,1.1,bd-1,bb[1]-.25,h,c[1]);}
-      if(h>10){const cm=mat.hv||(mat.hv=M(0x8c9096,{roughness:.6,metalness:.3}));const n=1+Math.floor(R()*3);for(let q=0;q<n;q++){const cx=c[0]+(R()-.5)*bw*(massed?.12:.5),cz=c[1]+(R()-.5)*bd*(massed?.12:.5);okBox(MG,'hv',cm,2+R()*3,1.2+R()*1.4,2+R()*3,cx,h,cz);}
+      if(rectish&&h>8&&!massed&&!rowDone){const pm=mat.para||(mat.para=M(0xa9a59b,{roughness:.9}));okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[2]+.25);okBox(MG,'para',pm,bw,1.1,.5,c[0],h,bb[3]-.25);okBox(MG,'para',pm,.5,1.1,bd-1,bb[0]+.25,h,c[1]);okBox(MG,'para',pm,.5,1.1,bd-1,bb[1]-.25,h,c[1]);}
+      if(h>10&&!rowDone){const cm=mat.hv||(mat.hv=M(0x8c9096,{roughness:.6,metalness:.3}));const n=1+Math.floor(R()*3);for(let q=0;q<n;q++){const cx=c[0]+(R()-.5)*bw*(massed?.12:.5),cz=c[1]+(R()-.5)*bd*(massed?.12:.5);okBox(MG,'hv',cm,2+R()*3,1.2+R()*1.4,2+R()*3,cx,h,cz);}
         const am=mat.ant||(mat.ant=M(0x6a6e74,{roughness:.5,metalness:.6}));if(h>40&&R()<.8){okBox(MG,'ant',am,.25,10+R()*22,.25,c[0]+(R()-.5)*bw*.3,h,c[1]+(R()-.5)*bd*.3);okBox(MG,'ant',am,.9,.12,.12,c[0],h+8,c[1]);}
         if(h>14&&h<70&&R()<.35){const tg=new THREE.CylinderGeometry(1.6,1.6,2.6,12);tg.translate(c[0]+(R()-.5)*bw*.4,h+1.3+1.2,c[1]+(R()-.5)*bd*.4);MG.add('tank',mat.tank||(mat.tank=M(0x7a5c3e,{roughness:.8})),tg);}}
       if(h>=48&&rectish&&bw>14&&bd>14&&!massed){const sm=mat.crown||(mat.crown=M(0xc9d3e0,{roughness:.25,metalness:.6}));okBox(MG,'crown',sm,bw*.62,h*.11,bd*.62,c[0],h,c[1]);if(h>=90)okBox(MG,'crown',sm,1.2,h*.16,1.2,c[0],h+h*.11,c[1]);}
@@ -2439,15 +2461,15 @@ $('#b-traf').addEventListener('click',()=>{okTi=(okTi+1)%5;try{localStorage.setI
 $('#b-perf').addEventListener('click',()=>{const ks=Object.keys(QL);quality=ks[(ks.indexOf(quality)+1)%ks.length];try{localStorage.setItem('okq',quality);}catch(e){}okQualityLabel();applyPerf();});
 okQualityLabel();
 $('#b-home').addEventListener('click',()=>toHub());
-$('#b-city').addEventListener('click',()=>{location.href=DCM?location.pathname:location.pathname+'?city=dc';});
+$('#b-city').addEventListener('click',()=>{location.href=DCM?location.pathname+'?city=okc':location.pathname;});
 $('#b-map').addEventListener('click',openMap);
 
 /* ============ SCREENS ============ */
 function toTitle(){setScreen('title');go('dc',[[0,2.5,44],[0,34,-330]],{instant:true});}
 function startCity(){const b=$('#b-start');b.disabled=true;b.textContent='Loading '+(DCM?'Washington, D.C.':'Oklahoma City')+'...';requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{toOkc();}finally{b.disabled=false;b.textContent='Start';}},30)));}
-$('#b-start').addEventListener('click',()=>{if(!DCM){location.search='?city=dc';return;}startCity();});
-if($('#b-dc'))$('#b-dc').addEventListener('click',()=>{if(DCM){location.href=location.pathname+'?go=okc';return;}startCity();});
-if(DCM||new URLSearchParams(location.search).get('go')==='okc')setTimeout(startCity,60);
+$('#b-start').addEventListener('click',()=>{startCity();});
+if($('#b-dc'))$('#b-dc').addEventListener('click',()=>{location.href=DCM?location.pathname+'?city=okc':location.pathname;});
+setTimeout(startCity,60);
 
 /* creator */
 function toCreator(){
