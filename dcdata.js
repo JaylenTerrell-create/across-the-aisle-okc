@@ -28,20 +28,27 @@ function cget(){return idb().then(function(db){return new Promise(function(res){
 function cput(v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('d','readwrite');t.objectStore('d').put(v,VER);t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
 
 /* ---------- fetch ---------- */
-function tiles(){var out=[],nx=2,ny=3,dx=(BBOX.e-BBOX.w)/nx,dy=(BBOX.n-BBOX.s)/ny;for(var j=0;j<ny;j++)for(var i=0;i<nx;i++)out.push([BBOX.s+j*dy,BBOX.w+i*dx,BBOX.s+(j+1)*dy,BBOX.w+(i+1)*dx]);return out;}
+function tiles(){var out=[],nx=3,ny=4,dx=(BBOX.e-BBOX.w)/nx,dy=(BBOX.n-BBOX.s)/ny;for(var j=0;j<ny;j++)for(var i=0;i<nx;i++)out.push([BBOX.s+j*dy,BBOX.w+i*dx,BBOX.s+(j+1)*dy,BBOX.w+(i+1)*dx]);return out;}
 function query(t){var b='('+t.map(function(v){return v.toFixed(5);}).join(',')+')';
-  return '[out:json][timeout:120];('+
+  return '[out:json][timeout:90];('+
    'way["building"]'+b+';way["highway"]'+b+';way["waterway"]'+b+';way["natural"~"water|wood|scrub|grassland"]'+b+';'+
    'way["leisure"~"park|garden|pitch|playground|recreation_ground|golf_course|common"]'+b+';way["landuse"~"grass|recreation_ground|cemetery|meadow|forest|village_green|basin"]'+b+';'+
    'way["amenity"="parking"]'+b+';way["railway"="rail"]'+b+';'+
+   ')->.w;('+
    'relation["natural"="water"]'+b+';relation["leisure"~"park|garden"]'+b+';relation["building"]'+b+';relation["landuse"~"grass|recreation_ground"]'+b+';'+
-   ');out geom tags;';}
+   ')->.r;.w out tags geom;.r out body geom;';}
 function post(url,q){
-  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},150000);
-  return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(!j||!j.elements)throw new Error('bad response');return j;});
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},120000);
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal}).then(function(r){clearTimeout(to);
+    if(!r.ok)return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,120));});
+    return r.json();}).then(function(j){if(!j||!j.elements)throw new Error('bad response');if(!j.elements.length&&j.remark)throw new Error(String(j.remark).slice(0,120));return j;});
 }
-function fetchTile(t,k){var q=query(t),i=0;
-  function next(){if(i>=ENDPOINTS.length)return Promise.reject(new Error('All map servers failed'));var u=ENDPOINTS[(i+k)%ENDPOINTS.length];i++;return post(u,q).catch(function(){return next();});}
+function host(u){return u.replace(/^https:\/\//,'').split('/')[0];}
+var LASTERR=[];
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function fetchTile(t,k){var q=query(t),n=0,max=ENDPOINTS.length*2;
+  function next(){if(n>=max)return Promise.reject(new Error(LASTERR.slice(-3).join(' | ')||'All map servers failed'));var u=ENDPOINTS[(n+k)%ENDPOINTS.length];n++;
+    return post(u,q).catch(function(e){var m=host(u)+': '+(e&&e.name==='AbortError'?'timed out':(e&&e.message||'failed'));if(/Failed to fetch|NetworkError|Load failed/i.test(m))m=host(u)+': blocked or unreachable';LASTERR.push(m);return wait(n>ENDPOINTS.length?4000:500).then(next);});}
   return next();}
 
 /* ---------- convert ---------- */
@@ -118,13 +125,13 @@ function loadDC(){
   return cget().then(function(c){
     if(c&&c.r&&c.r.length>200){return c;}
     function run(){
-      var T=tiles(),all=[],i=0;ui.p=0;ui('Loading Washington, D.C.','First load downloads real OpenStreetMap streets and buildings. This takes a minute, then it is saved on this device.');
+      var T=tiles(),all=[],i=0,fails=0,lastE=null;LASTERR=[];window.__dcPartial=false;ui.p=0;ui('Loading Washington, D.C.','First load downloads real OpenStreetMap streets and buildings. This takes a minute, then it is saved on this device.');
       function step(){
         if(i>=T.length){ui('Building the city...','Converting '+all.length.toLocaleString()+' map features');ui.p=.95;
-          return new Promise(function(res,rej){setTimeout(function(){try{var D=convert(all);if(D.r.length<100||D.b.length<100)throw new Error('The map servers returned too little data');res(D);}catch(e){rej(e);}},30);});}
-        return fetchTile(T[i],i).then(function(j){all=all.concat(j.elements);i++;ui.p=i/(T.length+1);ui('Loading Washington, D.C.','Map tile '+i+' of '+T.length+' ('+all.length.toLocaleString()+' features)');return step();});}
+          return new Promise(function(res,rej){setTimeout(function(){try{window.__dcPartial=fails>0;var D=convert(all);if(D.r.length<100)throw new Error('The map servers returned too little data');res(D);}catch(e){rej(e);}},30);});}
+        return fetchTile(T[i],i).then(function(j){all=all.concat(j.elements);i++;ui.p=i/(T.length+1);ui('Loading Washington, D.C.','Map tile '+i+' of '+T.length+' ('+all.length.toLocaleString()+' features)');return step();},function(e){fails++;lastE=e;i++;if(fails>Math.floor(T.length/4))return Promise.reject(e);return step();});}
       return step();}
-    function attempt(){return run().then(function(D){cput(D);return D;},function(e){return new Promise(function(res){ui('Could not load Washington, D.C.',String(e&&e.message||e)+'. The public map servers may be busy or blocked on this network.',true,function(){res(attempt());});});});}
+    function attempt(){return run().then(function(D){if(!window.__dcPartial)cput(D);return D;},function(e){return new Promise(function(res){ui('Could not load Washington, D.C.',String(e&&e.message||e)+'. The public map servers may be busy or blocked on this network.',true,function(){res(attempt());});});});}
     return attempt();
   }).then(function(D){uiDone();return D;});
 }
