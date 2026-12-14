@@ -126,7 +126,7 @@ function convert(elements){
   return D;}
 
 function loadDC(){
-  return cget().then(function(c){
+  return fetch('dc-data.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(S){if(S&&S.r&&S.r.length>200)return S;return cget();}).then(function(c){
     if(c&&c.r&&c.r.length>200){return c;}
     function run(){
       var T=tiles(),all=[],i=0,fails=0,lastE=null;LASTERR=[];window.__dcPartial=false;ui.p=0;ui('Loading Washington, D.C.','First load downloads real OpenStreetMap streets and buildings. This takes a minute, then it is saved on this device.');
