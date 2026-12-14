@@ -6,7 +6,7 @@
 var LAT0=38.8915,LON0=-77.02822;               /* local origin: x east, z south, metres */
 var BBOX={s:38.8725,n:38.9200,w:-77.0505,e:-77.0020};
 var VER='dc-v1';
-var ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+var ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
 var KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574;
 function proj(lat,lon){return [Math.round((lon-LON0)*KX*10)/10,Math.round(-(lat-LAT0)*KZ*10)/10];}
 
@@ -24,8 +24,8 @@ function uiDone(){if(ov){ov.remove();ov=null;}}
 
 /* ---------- IndexedDB cache ---------- */
 function idb(){return new Promise(function(res,rej){try{var q=indexedDB.open('okc-city-cache',1);q.onupgradeneeded=function(){q.result.createObjectStore('d');};q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};}catch(e){rej(e);}});}
-function cget(){return idb().then(function(db){return new Promise(function(res){var r=db.transaction('d').objectStore('d').get(VER);r.onsuccess=function(){res(r.result||null);};r.onerror=function(){res(null);};});}).catch(function(){return null;});}
-function cput(v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('d','readwrite');t.objectStore('d').put(v,VER);t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
+function cget(key){return idb().then(function(db){return new Promise(function(res){var r=db.transaction('d').objectStore('d').get(key||VER);r.onsuccess=function(){res(r.result||null);};r.onerror=function(){res(null);};});}).catch(function(){return null;});}
+function cput(v,key){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('d','readwrite');t.objectStore('d').put(v,key||VER);t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
 
 /* ---------- fetch ---------- */
 function tiles(){var out=[],nx=3,ny=4,dx=(BBOX.e-BBOX.w)/nx,dy=(BBOX.n-BBOX.s)/ny;for(var j=0;j<ny;j++)for(var i=0;i<nx;i++)out.push([BBOX.s+j*dy,BBOX.w+i*dx,BBOX.s+(j+1)*dy,BBOX.w+(i+1)*dx]);return out;}
@@ -34,21 +34,25 @@ function query(t){var b='('+t.map(function(v){return v.toFixed(5);}).join(',')+'
    'way["building"]'+b+';way["highway"]'+b+';way["waterway"]'+b+';way["natural"~"water|wood|scrub|grassland"]'+b+';'+
    'way["leisure"~"park|garden|pitch|playground|recreation_ground|golf_course|common"]'+b+';way["landuse"~"grass|recreation_ground|cemetery|meadow|forest|village_green|basin"]'+b+';'+
    'way["amenity"="parking"]'+b+';way["railway"="rail"]'+b+';'+
-   ')->.w;('+
    'relation["natural"="water"]'+b+';relation["leisure"~"park|garden"]'+b+';relation["building"]'+b+';relation["landuse"~"grass|recreation_ground"]'+b+';'+
-   ')->.r;.w out tags geom;.r out body geom;';}
+   ');out geom;';}
 function post(url,q){
   var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},120000);
   return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal}).then(function(r){clearTimeout(to);
-    if(!r.ok)return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,120));});
-    return r.json();}).then(function(j){if(!j||!j.elements)throw new Error('bad response');if(!j.elements.length&&j.remark)throw new Error(String(j.remark).slice(0,120));return j;});
+    return r.text().then(function(t){
+      var j=null;try{j=JSON.parse(t);}catch(e){}
+      if(!j){var m=t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,140);throw new Error((r.ok?'':'HTTP '+r.status+' ')+(m||'non-JSON reply'));}
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      if(!j.elements)throw new Error(String(j.remark||'no elements in reply').slice(0,140));
+      if(!j.elements.length&&j.remark)throw new Error(String(j.remark).slice(0,140));
+      return j;});});
 }
 function host(u){return u.replace(/^https:\/\//,'').split('/')[0];}
 var LASTERR=[];
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function fetchTile(t,k){var q=query(t),n=0,max=ENDPOINTS.length*2;
   function next(){if(n>=max)return Promise.reject(new Error(LASTERR.slice(-3).join(' | ')||'All map servers failed'));var u=ENDPOINTS[(n+k)%ENDPOINTS.length];n++;
-    return post(u,q).catch(function(e){var m=host(u)+': '+(e&&e.name==='AbortError'?'timed out':(e&&e.message||'failed'));if(/Failed to fetch|NetworkError|Load failed/i.test(m))m=host(u)+': blocked or unreachable';LASTERR.push(m);return wait(n>ENDPOINTS.length?4000:500).then(next);});}
+    return post(u,q).catch(function(e){var m=host(u)+': '+(e&&e.name==='AbortError'?'timed out':(e&&e.message||'failed'));if(/Failed to fetch|NetworkError|Load failed/i.test(m))m=host(u)+': blocked or unreachable';LASTERR.push(m);var slow=/rate|too many|timed out|dispatcher|busy|429|504|runtime error/i.test(m);return wait(slow?(n>ENDPOINTS.length?12000:2500):600).then(next);});}
   return next();}
 
 /* ---------- convert ---------- */
@@ -129,7 +133,7 @@ function loadDC(){
       function step(){
         if(i>=T.length){ui('Building the city...','Converting '+all.length.toLocaleString()+' map features');ui.p=.95;
           return new Promise(function(res,rej){setTimeout(function(){try{window.__dcPartial=fails>0;var D=convert(all);if(D.r.length<100)throw new Error('The map servers returned too little data');res(D);}catch(e){rej(e);}},30);});}
-        return fetchTile(T[i],i).then(function(j){all=all.concat(j.elements);i++;ui.p=i/(T.length+1);ui('Loading Washington, D.C.','Map tile '+i+' of '+T.length+' ('+all.length.toLocaleString()+' features)');return step();},function(e){fails++;lastE=e;i++;if(fails>Math.floor(T.length/4))return Promise.reject(e);return step();});}
+        return (cget('tile-'+VER+'-'+i).then(function(c){if(c)return {elements:c};return wait(i?1200:0).then(function(){return fetchTile(T[i],i);}).then(function(j){cput(j.elements,'tile-'+VER+'-'+i);return j;});})).then(function(j){all=all.concat(j.elements);i++;ui.p=i/(T.length+1);ui('Loading Washington, D.C.','Map tile '+i+' of '+T.length+' ('+all.length.toLocaleString()+' features)');return step();},function(e){fails++;lastE=e;i++;if(fails>Math.floor(T.length/4))return Promise.reject(e);return step();});}
       return step();}
     function attempt(){return run().then(function(D){if(!window.__dcPartial)cput(D);return D;},function(e){return new Promise(function(res){ui('Could not load Washington, D.C.',String(e&&e.message||e)+'. The public map servers may be busy or blocked on this network.',true,function(){res(attempt());});});});}
     return attempt();
