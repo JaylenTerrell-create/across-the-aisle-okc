@@ -1404,7 +1404,7 @@ function okStoreTex(v){const W=512,H=256,c=cvs(W,H),g=c.getContext('2d'),e=cvs(W
 function okCityDetail(sc,G,MG,mat,R){
   const PO=(f)=>({polygonOffset:true,polygonOffsetFactor:-f,polygonOffsetUnits:-f,side:THREE.DoubleSide});
   const core=(x,z)=>x>-1700&&x<2000&&z>-2800&&z<1800;
-  const curbM=M(0xb8b6b0,Object.assign({roughness:.9},PO(4)));const edgeM=new THREE.MeshBasicMaterial({color:0xdedcd2});
+  const curbM=M(0xb8b6b0,Object.assign({roughness:.9},PO(4)));const edgeM=new THREE.MeshBasicMaterial({color:0xdedcd2,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
   OKD.r.forEach(rd=>{const c=rd.c;if(c!=='primary'&&c!=='secondary'&&c!=='tertiary'&&c!=='residential'&&c!=='unclassified')return;const p=rd.p;if(p.length<4||!core(p[0],p[1]))return;
     okRuns(p,.9).forEach(run=>{[1,-1].forEach(sd=>{if(!rd.bg&&(c==='primary'||c==='secondary')&&rd.w>=8)okRibbon(MG,'edge',edgeM,okOffPath(run,sd*(rd.w/2-.5)),.14,.078);okRibbon(MG,'curb',curbM,okOffPath(run,sd*(rd.w/2+.15)),.32,.095);okRibbon(MG,'walk',mat.walk,okOffPath(run,sd*(rd.w/2+.3+1.7)),3.4,.085);});});});
   /* crosswalks and stop lines at signalised intersections */
