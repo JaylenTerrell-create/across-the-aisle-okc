@@ -103,6 +103,9 @@ namespace AcrossTheAisle.EditorTools
             EditorUtility.DisplayDialog("Scene created", "Press the Play button. The city takes a few seconds to build.", "OK");
         }
 
+        [MenuItem("Across the Aisle/3 - Do everything (scene + web build)")]
+        public static void DoAll() { CreateScene(); if (File.Exists("Assets/Scenes/Main.unity")) BuildWebGL(); }
+
         [MenuItem("Across the Aisle/2 - Build for web (WebGL)")]
         public static void BuildWebGL()
         {

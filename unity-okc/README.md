@@ -20,5 +20,5 @@ W/S gas and brake, A/D steer, Space handbrake, Shift boost, C hood camera, T wea
 
 ## If something breaks
 Copy the red errors from the Console window (Window -> General -> Console) and send them back.
-- "InvalidOperationException ... Input System": Edit -> Project Settings -> Player -> Other Settings -> Active Input Handling -> **Both**, then restart.
+- Controls dead or Input errors: the scripts handle both input systems, so paste me the Console error.
 - Pink materials: the project was not made from the Universal 3D template.

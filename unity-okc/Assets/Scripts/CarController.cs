@@ -88,14 +88,14 @@ namespace AcrossTheAisle
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             fps = Mathf.Lerp(fps, 1f / Mathf.Max(Time.unscaledDeltaTime, 0.0001f), 0.05f);
 
-            float th = Input.GetAxis("Vertical"), st = Input.GetAxis("Horizontal");
-            bool hb = Input.GetKey(KeyCode.Space);
+            float th = Inp.Vertical(), st = Inp.Horizontal();
+            bool hb = Inp.Handbrake();
             if (th > 0.01f) speed += th * accel * (1f - Mathf.Clamp01(speed / maxSpeed)) * dt;
             else if (th < -0.01f) { if (speed > 0.5f) speed -= brakeForce * dt; else speed += th * accel * 0.5f * dt; }
             else speed -= Mathf.Sign(speed) * Mathf.Min(Mathf.Abs(speed), 3.2f * dt);
             if (hb) speed -= Mathf.Sign(speed) * Mathf.Min(Mathf.Abs(speed), 40f * dt);
             speed = Mathf.Clamp(speed, -11f, maxSpeed);
-            if (Input.GetKey(KeyCode.LeftShift)) speed = Mathf.Min(speed + 12f * dt, maxSpeed * 1.25f);
+            if (Inp.Boost()) speed = Mathf.Min(speed + 12f * dt, maxSpeed * 1.25f);
 
             float steerRad = st * 0.55f * Mathf.Lerp(1f, 0.28f, Mathf.Abs(speed) / 32f);
             float yawRate = speed / 2.9f * Mathf.Tan(steerRad);
@@ -116,9 +116,9 @@ namespace AcrossTheAisle
             foreach (Transform s in spinners) if (s != null) s.localRotation = Quaternion.Euler(spin, 0, 0);
             foreach (Transform f in frontPivots) if (f != null) f.localRotation = Quaternion.Euler(0, steerRad * Mathf.Rad2Deg, 0);
 
-            if (Input.GetKeyDown(KeyCode.C)) hood = !hood;
-            if (Input.GetKeyDown(KeyCode.T)) { preset = (preset + 1) % presetNames.Length; ApplyPreset(preset); }
-            if (Input.GetKeyDown(KeyCode.R)) { transform.position = city.SpawnPos; yaw = city.SpawnYaw; speed = 0; }
+            if (Inp.Cam()) hood = !hood;
+            if (Inp.Weather()) { preset = (preset + 1) % presetNames.Length; ApplyPreset(preset); }
+            if (Inp.Reset()) { transform.position = city.SpawnPos; yaw = city.SpawnYaw; speed = 0; }
 
             if (camT != null)
             {
