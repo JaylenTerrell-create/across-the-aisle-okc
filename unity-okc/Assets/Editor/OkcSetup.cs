@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 namespace AcrossTheAisle.EditorTools
 {
@@ -25,6 +26,83 @@ namespace AcrossTheAisle.EditorTools
             return m;
         }
 
+        static void Norm(Material m)
+        {
+            m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            m.SetFloat("_SmoothnessTextureChannel", 1f); EditorUtility.SetDirty(m);
+        }
+
+        static void SetI(SerializedObject so, string n, int v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.intValue = v; }
+        static void SetB(SerializedObject so, string n, bool v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.boolValue = v; }
+        static void SetF(SerializedObject so, string n, float v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.floatValue = v; }
+
+        // Best effort: high-quality shadows, MSAA, HDR and SSAO on every URP quality level. Failures only warn.
+        static void TuneRenderPipeline()
+        {
+            try
+            {
+                HashSet<UniversalRenderPipelineAsset> done = new HashSet<UniversalRenderPipelineAsset>();
+                for (int i = 0; i < QualitySettings.names.Length; i++)
+                {
+                    UniversalRenderPipelineAsset rp = QualitySettings.GetRenderPipelineAssetAt(i) as UniversalRenderPipelineAsset;
+                    if (rp == null || !done.Add(rp)) continue;
+                    SerializedObject so = new SerializedObject(rp);
+                    SetI(so, "m_MSAA", 4); SetI(so, "m_MainLightShadowmapResolution", 4096); SetI(so, "m_ShadowCascadeCount", 4);
+                    SetB(so, "m_SoftShadowsSupported", true); SetB(so, "m_SupportsHDR", true); SetF(so, "m_ShadowDistance", 250f);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(rp);
+                    AddSSAO(rp);
+                }
+                QualitySettings.SetQualityLevel(QualitySettings.names.Length - 1);
+            }
+            catch (System.Exception e) { Debug.LogWarning("Quality tuning skipped: " + e.Message + " (set shadows/SSAO by hand if you want them)"); }
+        }
+
+        static void AddSSAO(UniversalRenderPipelineAsset rp)
+        {
+            SerializedObject so = new SerializedObject(rp);
+            SerializedProperty list = so.FindProperty("m_RendererDataList");
+            if (list == null || list.arraySize == 0) return;
+            ScriptableObject rd = list.GetArrayElementAtIndex(0).objectReferenceValue as ScriptableObject;
+            if (rd == null) return;
+            SerializedObject rso = new SerializedObject(rd);
+            SerializedProperty feats = rso.FindProperty("m_RendererFeatures"), map = rso.FindProperty("m_RendererFeatureMap");
+            if (feats == null || map == null) return;
+            for (int i = 0; i < feats.arraySize; i++)
+                if (feats.GetArrayElementAtIndex(i).objectReferenceValue is ScreenSpaceAmbientOcclusion) return;
+            ScreenSpaceAmbientOcclusion f = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+            f.name = "ScreenSpaceAmbientOcclusion";
+            AssetDatabase.AddObjectToAsset(f, rd);
+            string guid; long lid;
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out guid, out lid)) return;
+            feats.arraySize++; feats.GetArrayElementAtIndex(feats.arraySize - 1).objectReferenceValue = f;
+            map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = lid;
+            rso.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(rd); AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Across the Aisle/4 - Fix pink materials in Photoreal folder")]
+        public static void FixPink()
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit"); int n = 0;
+            foreach (string g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/Resources/Photoreal" }))
+            {
+                Material m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+                if (m == null || m.shader == lit) continue;
+                Texture main = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+                Color c = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                Texture bump = m.HasProperty("_BumpMap") ? m.GetTexture("_BumpMap") : null;
+                float gl = m.HasProperty("_Glossiness") ? m.GetFloat("_Glossiness") : 0.5f;
+                float me = m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : 0f;
+                m.shader = lit; m.SetTexture("_BaseMap", main); m.SetColor("_BaseColor", c);
+                if (bump != null) { m.SetTexture("_BumpMap", bump); m.EnableKeyword("_NORMALMAP"); }
+                m.SetFloat("_Smoothness", gl); m.SetFloat("_Metallic", me);
+                EditorUtility.SetDirty(m); n++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("Converted " + n + " material(s) to URP Lit. For a model's own materials: select the model, Materials tab, Extract Materials into Assets/Resources/Photoreal/car, then run this again.");
+        }
+
         [MenuItem("Across the Aisle/1 - Create scene (run once)")]
         public static void CreateScene()
         {
@@ -35,6 +113,7 @@ namespace AcrossTheAisle.EditorTools
                 return;
             }
             Directory.CreateDirectory(Mats); Directory.CreateDirectory("Assets/Scenes");
+            TuneRenderPipeline();
             AssetDatabase.Refresh();
 
             Material asph = Mk("Asphalt", Color.white, 0.25f, 0f);
@@ -55,6 +134,11 @@ namespace AcrossTheAisle.EditorTools
             Material head = Mk("CarHead", new Color(1f, 0.96f, 0.85f), 0.8f, 0f, new Color(2.2f, 2.1f, 1.8f));
             Material tail = Mk("CarTail", new Color(0.7f, 0.04f, 0.04f), 0.8f, 0f, new Color(1.8f, 0.1f, 0.08f));
 
+            Norm(asph); Norm(side); Norm(grass); Norm(wall);
+            foreach (string d in new[] { "asphalt", "sidewalk", "grass", "sky", "car" }) Directory.CreateDirectory("Assets/Resources/Photoreal/" + d);
+            Material pano = new Material(Shader.Find("Skybox/Panoramic"));
+            pano.SetFloat("_Mapping", 1f); pano.SetFloat("_ImageType", 0f);
+            AssetDatabase.CreateAsset(pano, Mats + "/SkyPano.mat");
             Material sky = new Material(Shader.Find("Skybox/Procedural"));
             sky.SetFloat("_SunSize", 0.05f); sky.SetFloat("_AtmosphereThickness", 1f);
             AssetDatabase.CreateAsset(sky, Mats + "/Sky.mat");
@@ -87,7 +171,7 @@ namespace AcrossTheAisle.EditorTools
 
             GameObject carGO = new GameObject("Car");
             CarController cc = carGO.AddComponent<CarController>();
-            cc.paintMat = paint; cc.glassMat = glass; cc.tireMat = tire; cc.headMat = head; cc.tailMat = tail; cc.sun = sun; cc.skyMat = sky;
+            cc.paintMat = paint; cc.glassMat = glass; cc.tireMat = tire; cc.headMat = head; cc.tailMat = tail; cc.sun = sun; cc.skyMat = sky; cc.panoSkyMat = pano;
 
             GameObject cityGO = new GameObject("City");
             CityBuilder cb = cityGO.AddComponent<CityBuilder>();

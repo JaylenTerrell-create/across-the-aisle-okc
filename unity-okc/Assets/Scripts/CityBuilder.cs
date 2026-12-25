@@ -84,23 +84,56 @@ namespace AcrossTheAisle
         }
 
         // ---------- textures ----------
+        static void Surf(Material m, Texture2D alb, Texture2D nor, float bump, float tile, float smooth)
+        {
+            m.mainTexture = alb; m.mainTextureScale = new Vector2(tile, tile);
+            if (nor != null) { m.SetTexture("_BumpMap", nor); m.SetFloat("_BumpScale", bump); m.EnableKeyword("_NORMALMAP"); }
+            m.SetFloat("_SmoothnessTextureChannel", 1f);
+            m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            m.SetFloat("_Smoothness", smooth);
+        }
+
         void MakeTextures()
         {
-            if (asphaltMat != null) { asphaltMat = new Material(asphaltMat); asphaltMat.mainTexture = Noise(256, 0.26f, 0.05f, 11, 0f); asphaltMat.mainTextureScale = new Vector2(1f, 1f); }
-            if (sidewalkMat != null) { sidewalkMat = new Material(sidewalkMat); sidewalkMat.mainTexture = Concrete(256, 0.62f); }
-            if (grassMat != null) { grassMat = new Material(grassMat); grassMat.mainTexture = Noise(256, 0.32f, 0.12f, 29, 0.2f); }
+            Texture2D n;
+            if (asphaltMat != null)
+            {
+                asphaltMat = new Material(asphaltMat);
+                PhotoSet ps = Photoreal.Load("asphalt");
+                if (ps != null) Surf(asphaltMat, Photoreal.WithSmoothness(ps), ps.normal, 1f, 3f, 0.5f);
+                else { Texture2D a = ProcTex.Asphalt(out n); Surf(asphaltMat, a, n, 1f, 1f, 0.5f); }
+            }
+            if (sidewalkMat != null)
+            {
+                sidewalkMat = new Material(sidewalkMat);
+                PhotoSet ps = Photoreal.Load("sidewalk");
+                if (ps != null) Surf(sidewalkMat, Photoreal.WithSmoothness(ps), ps.normal, 1f, 2f, 0.5f);
+                else { Texture2D a = ProcTex.Concrete(out n); Surf(sidewalkMat, a, n, 1f, 1f, 0.5f); }
+            }
+            if (grassMat != null)
+            {
+                grassMat = new Material(grassMat);
+                PhotoSet ps = Photoreal.Load("grass");
+                if (ps != null) Surf(grassMat, Photoreal.WithSmoothness(ps), ps.normal, 1f, 6f, 0.5f);
+                else { Texture2D a = ProcTex.Grass(out n); Surf(grassMat, a, n, 0.8f, 1f, 0.5f); }
+            }
             if (wallMat != null)
             {
-                Texture2D fac = Facade();
+                Texture2D nb, nc, ng;
+                Texture2D fb = ProcTex.Facade(0, out nb), fc = ProcTex.Facade(1, out nc), fg = ProcTex.Facade(2, out ng);
+                Texture2D[] fa = { fb, fc, fg }, fn = { nb, nc, ng };
+                // 0,1 = brick, 2,3 = glass towers, 4,5 = concrete
                 Color[] pal = {
-                    new Color(0.62f, 0.34f, 0.27f), new Color(0.80f, 0.72f, 0.58f), new Color(0.78f, 0.79f, 0.80f),
-                    new Color(0.45f, 0.52f, 0.62f), new Color(0.86f, 0.82f, 0.72f), new Color(0.64f, 0.63f, 0.60f) };
+                    new Color(0.80f, 0.45f, 0.35f), new Color(0.95f, 0.82f, 0.62f), new Color(0.78f, 0.82f, 0.86f),
+                    new Color(0.52f, 0.66f, 0.82f), new Color(1.00f, 0.95f, 0.84f), new Color(0.80f, 0.80f, 0.78f) };
+                int[] kind = { 0, 0, 2, 2, 1, 1 };
                 wallMats = new Material[pal.Length];
                 for (int i = 0; i < pal.Length; i++)
                 {
                     wallMats[i] = new Material(wallMat);
-                    wallMats[i].mainTexture = fac;
+                    Surf(wallMats[i], fa[kind[i]], fn[kind[i]], 1f, 1f, 1f);
                     wallMats[i].SetColor("_BaseColor", pal[i]);
+                    wallMats[i].SetFloat("_Metallic", kind[i] == 2 ? 0.35f : 0f);
                 }
             }
             if (leafMat != null)
@@ -111,64 +144,18 @@ namespace AcrossTheAisle
             }
         }
 
-        static Texture2D Noise(int s, float baseV, float amp, int seed, float green)
+        // rain: puddles and shiny pavement
+        public void SetWet(bool wet)
         {
-            Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, true);
-            System.Random r = new System.Random(seed);
-            Color[] px = new Color[s * s];
-            for (int i = 0; i < px.Length; i++)
-            {
-                float v = baseV + ((float)r.NextDouble() - 0.5f) * amp * 2f;
-                if (r.NextDouble() < 0.03) v += 0.12f;
-                px[i] = new Color(v * (1f - green * 0.5f), v * (1f + green * 0.4f), v * (1f - green * 0.6f), 1f);
-            }
-            t.SetPixels(px); t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 8; t.Apply(true);
-            return t;
+            WetMat(asphaltMat, wet, 0.5f, 1f, 0.6f);
+            WetMat(sidewalkMat, wet, 0.5f, 0.95f, 0.7f);
         }
 
-        static Texture2D Concrete(int s, float baseV)
+        static void WetMat(Material m, bool wet, float dry, float w, float dark)
         {
-            Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, true);
-            System.Random r = new System.Random(5);
-            Color[] px = new Color[s * s];
-            for (int y = 0; y < s; y++)
-                for (int x = 0; x < s; x++)
-                {
-                    float v = baseV + ((float)r.NextDouble() - 0.5f) * 0.07f;
-                    if (x % 128 < 2 || y % 128 < 2) v *= 0.62f;
-                    px[y * s + x] = new Color(v, v * 0.99f, v * 0.96f, 1f);
-                }
-            t.SetPixels(px); t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 8; t.Apply(true);
-            return t;
-        }
-
-        // one tile = 4 windows wide (12.8 m) x 2 floors high (7 m)
-        static Texture2D Facade()
-        {
-            int W = 256, H = 256;
-            Texture2D t = new Texture2D(W, H, TextureFormat.RGBA32, true);
-            Color wall = Color.white;
-            Color[] px = new Color[W * H];
-            System.Random r = new System.Random(3);
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                {
-                    int cx = x % 64, cy = y % 128;
-                    bool win = cx > 14 && cx < 50 && cy > 30 && cy < 100;
-                    bool frame = cx > 11 && cx < 53 && cy > 27 && cy < 103 && !win;
-                    float n = 0.94f + (float)r.NextDouble() * 0.06f;
-                    Color c = wall * n;
-                    if (frame) c = wall * 0.55f;
-                    if (win)
-                    {
-                        float k = 0.10f + 0.10f * (cy / 128f);
-                        c = new Color(0.10f + k * 0.5f, 0.14f + k * 0.6f, 0.20f + k * 0.8f, 1f);
-                    }
-                    c.a = 1f;
-                    px[y * W + x] = c;
-                }
-            t.SetPixels(px); t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 8; t.Apply(true);
-            return t;
+            if (m == null) return;
+            m.SetFloat("_Smoothness", wet ? w : dry);
+            m.SetColor("_BaseColor", wet ? new Color(dark, dark, dark, 1f) : Color.white);
         }
 
         // ---------- mesh helpers ----------
@@ -208,7 +195,7 @@ namespace AcrossTheAisle
             return o;
         }
 
-        void Ribbon(MB m, List<Vector2> pts, float width, float y, float vScale)
+        void Ribbon(MB m, List<Vector2> pts, float width, float y, float vScale, float uw = 1f)
         {
             if (pts.Count < 2) return;
             List<Vector2> L = Offset(pts, width * 0.5f), R = Offset(pts, -width * 0.5f);
@@ -223,7 +210,7 @@ namespace AcrossTheAisle
                 m.v.Add(l0); m.v.Add(r0); m.v.Add(l1); m.v.Add(r1);
                 for (int k = 0; k < 4; k++) m.n.Add(Vector3.up);
                 float v0 = dist / vScale, v1 = (dist + len) / vScale;
-                m.uv.Add(new Vector2(0, v0)); m.uv.Add(new Vector2(1, v0)); m.uv.Add(new Vector2(0, v1)); m.uv.Add(new Vector2(1, v1));
+                m.uv.Add(new Vector2(0, v0)); m.uv.Add(new Vector2(uw, v0)); m.uv.Add(new Vector2(0, v1)); m.uv.Add(new Vector2(uw, v1));
                 // L0,L1,R1 and L0,R1,R0 (clockwise from above)
                 m.t.Add(b); m.t.Add(b + 2); m.t.Add(b + 3);
                 m.t.Add(b); m.t.Add(b + 3); m.t.Add(b + 1);
@@ -326,8 +313,8 @@ namespace AcrossTheAisle
                 bool walk = r.c == "footway" || r.c == "cycleway" || r.c == "path" || r.c == "pedestrian";
                 float y = RoadY(r.c);
                 float w = Mathf.Max(r.w, 1.5f);
-                if (walk) { Ribbon(Get(pts[0].x, pts[0].y, M_SIDE), pts, Mathf.Max(w, 2f), y, 4f); continue; }
-                Ribbon(Get(pts[0].x, pts[0].y, M_ASPH), pts, w, y, 8f);
+                if (walk) { Ribbon(Get(pts[0].x, pts[0].y, M_SIDE), pts, Mathf.Max(w, 2f), y, 4f, Mathf.Max(w, 2f) / 4f); continue; }
+                Ribbon(Get(pts[0].x, pts[0].y, M_ASPH), pts, w, y, 8f, w / 8f);
                 if (r.c == "service" || w < 6.5f) continue;
                 MB white = Get(pts[0].x, pts[0].y, M_WHITE), yel = Get(pts[0].x, pts[0].y, M_YELLOW);
                 float my = y + 0.03f;
@@ -389,9 +376,9 @@ namespace AcrossTheAisle
             float h = HeightOf(b, idx, Mathf.Abs(area));
 
             int pal;
-            if (h > 38f) pal = (idx % 2 == 0) ? 3 : 2;
+            if (h > 38f) pal = (idx % 3 == 0) ? 5 : ((idx % 2 == 0) ? 3 : 2);
             else if (b.k == "house" || b.k == "detached" || b.k == "residential") pal = (idx % 3 == 0) ? 1 : (idx % 3 == 1 ? 0 : 4);
-            else pal = idx % 6;
+            else { int[] low = { 0, 1, 4, 5, 0, 5 }; pal = low[idx % 6]; }
             if (wallMats == null) return;
 
             MB wall = Get(pts[0].x, pts[0].y, M_WALL0 + pal);

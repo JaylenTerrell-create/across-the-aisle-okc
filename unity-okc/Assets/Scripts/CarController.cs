@@ -10,7 +10,9 @@ namespace AcrossTheAisle
         public CityBuilder city;
         public Material paintMat, glassMat, tireMat, headMat, tailMat;
         public Light sun;
-        public Material skyMat;
+        public Material skyMat, panoSkyMat;
+        public float modelYaw;
+        bool hdri;
         public float maxSpeed = 42f, accel = 16f, brakeForce = 34f;
 
         float speed, yaw, pitchLean, rollLean, lastSpeed;
@@ -37,6 +39,11 @@ namespace AcrossTheAisle
             }
             UniversalRenderPipelineAsset rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (rp != null) rp.shadowDistance = 220f;
+            Texture[] hd = Resources.LoadAll<Texture>("Photoreal/sky");
+            if (panoSkyMat != null && hd != null && hd.Length > 0)
+            {
+                panoSkyMat.SetTexture("_MainTex", hd[0]); hdri = true; RenderSettings.skybox = panoSkyMat;
+            }
             ApplyPreset(0);
         }
 
@@ -52,6 +59,8 @@ namespace AcrossTheAisle
 
         void BuildCar()
         {
+            GameObject[] models = Resources.LoadAll<GameObject>("Photoreal/car");
+            if (models != null && models.Length > 0 && BuildModel(models[0])) return;
             body = new GameObject("Body").transform; body.SetParent(transform, false);
             Prim(PrimitiveType.Cube, body, new Vector3(0, 0.62f, 0), new Vector3(1.86f, 0.62f, 4.6f), paintMat);
             Prim(PrimitiveType.Cube, body, new Vector3(0, 0.98f, 1.55f), new Vector3(1.8f, 0.14f, 1.4f), paintMat);   // hood
@@ -79,6 +88,24 @@ namespace AcrossTheAisle
                     if (zi == 0) frontPivots[side < 0 ? 0 : 1] = pivot.transform;
                     spinners[wi++] = spinner.transform;
                 }
+        }
+
+        bool BuildModel(GameObject prefab)
+        {
+            Transform bd = new GameObject("Body").transform; bd.SetParent(transform, false);
+            GameObject g = Instantiate(prefab, bd);
+            g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.Euler(0f, modelYaw, 0f);
+            foreach (Collider c in g.GetComponentsInChildren<Collider>()) Destroy(c);
+            Renderer[] rs = g.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { Destroy(bd.gameObject); return false; }
+            Bounds b = rs[0].bounds; foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            if (b.size.x > b.size.z) { g.transform.localRotation = Quaternion.Euler(0f, modelYaw + 90f, 0f); b = rs[0].bounds; foreach (Renderer r in rs) b.Encapsulate(r.bounds); }
+            float s = 4.6f / Mathf.Max(b.size.x, b.size.z, 0.01f);
+            g.transform.localScale = g.transform.localScale * s;
+            b = rs[0].bounds; foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            g.transform.position += new Vector3(transform.position.x - b.center.x, transform.position.y - b.min.y, transform.position.z - b.center.z);
+            body = bd;
+            return true;
         }
 
         void Update()
@@ -165,11 +192,15 @@ namespace AcrossTheAisle
                 sun.transform.rotation = Quaternion.Euler(40, -30, 0); sun.color = new Color(0.78f, 0.82f, 0.9f); sun.intensity = 0.9f;
                 SetSky(0.55f, 2.2f, new Color(0.45f, 0.48f, 0.52f)); SetFog(true, new Color(0.55f, 0.58f, 0.62f), 0.0011f);
             }
+            if (hdri && panoSkyMat != null)
+                panoSkyMat.SetColor("_Tint", i == 1 ? new Color(0.62f, 0.5f, 0.38f) : (i == 2 ? new Color(0.47f, 0.49f, 0.51f) : new Color(0.5f, 0.5f, 0.5f)));
+            if (city != null && city.Ready) city.SetWet(i == 2);
             DynamicGI.UpdateEnvironment();
         }
 
         void SetSky(float exposure, float thick, Color tint)
         {
+            if (hdri && panoSkyMat != null) { panoSkyMat.SetFloat("_Exposure", exposure); return; }
             if (skyMat == null) return;
             skyMat.SetFloat("_Exposure", exposure); skyMat.SetFloat("_AtmosphereThickness", thick); skyMat.SetColor("_SkyTint", tint);
         }
